@@ -1,28 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8faf7;
-  --foreground: #1f2a1d;
-  --surface: #ffffff;
-  --border: #dfe6da;
-  --muted: #5c6b57;
-  --primary: #2f6b3a;
-  --primary-foreground: #ffffff;
+@theme {
+  --background: #F4EFE3;
+  --surface: #FFFDF8;
+  --foreground: #1C2118;
+  --muted-foreground: #6B6F5F;
+  --border: #E3DCCB;
+
+  --primary: #24452F;
+  --primary-2: #3A6B47;
+  --primary-soft: #E3EBDD;
+
+  --clay: #C2582F;
+  --clay-soft: #F6E1D6;
+
+  --ochre: #C9962E;
+  --ochre-soft: #F5EBCF;
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-border: var(--border);
-  --color-muted: var(--muted);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas,
-    monospace;
+body {
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -31,12 +34,8 @@
     --foreground: #e7ede4;
     --surface: #182016;
     --border: #2c3629;
-    --muted: #a3b09d;
+    --muted-foreground: #a3b09d;
     --primary: #7fbf8a;
     --primary-foreground: #10150f;
   }
-}
-
-body {
-  font-family: var(--font-sans);
 }
