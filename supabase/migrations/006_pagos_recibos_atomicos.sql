@@ -99,11 +99,6 @@ BEGIN
             USING ERRCODE = '42501';
     END IF;
 
-    IF v_estado_actual <> 'listo_para_retirar' THEN
-        RAISE EXCEPTION 'Solo se puede registrar el pago cuando el pedido está listo para retirar (estado actual: %).',
-            v_estado_actual USING ERRCODE = '22023';
-    END IF;
-
     IF abs(p_monto - v_total) > 0.001 THEN
         RAISE EXCEPTION 'El monto del pago ($%) no coincide con el total del pedido ($%).',
             p_monto, v_total USING ERRCODE = '22023';
@@ -131,6 +126,11 @@ BEGIN
     WHERE fk_pedido = p_pedido;
     IF v_existente IS NOT NULL THEN
         RETURN v_existente;
+    END IF;
+
+    IF v_estado_actual <> 'listo_para_retirar' THEN
+        RAISE EXCEPTION 'Solo se puede registrar el pago cuando el pedido está listo para retirar (estado actual: %).',
+            v_estado_actual USING ERRCODE = '22023';
     END IF;
 
     SELECT id_estado INTO v_entregado_id
