@@ -1,3 +1,4 @@
+import { PUBLIC_REGISTRATION_ROLE_NAMES } from "@/lib/auth/public-roles";
 import type {
   PasswordChangeInput,
   ProfileInput,
@@ -108,7 +109,7 @@ export function validateRegistration(input: RegistrationInput): FieldErrors {
   const passwordError = validatePassword(input.password);
   if (emailError) errors.email = emailError;
   if (passwordError) errors.password = passwordError;
-  if (!["Cliente", "Vendedor"].includes(input.role)) {
+  if (!PUBLIC_REGISTRATION_ROLE_NAMES.includes(input.role)) {
     errors.role = "Selecciona un tipo de cuenta válido.";
   }
   if (!input.localityId) errors.localityId = "Selecciona tu localidad.";

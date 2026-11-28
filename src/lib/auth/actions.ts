@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { PUBLIC_REGISTRATION_ROLE_NAMES } from "@/lib/auth/public-roles";
 import {
   getSessionContext,
   resolveRoles,
@@ -24,9 +25,6 @@ import {
 import { getCurrentProfile } from "@/lib/data";
 import { requiredEnv, type RassaClient } from "@/lib/supabase";
 import { getAdminClient, getServerClient } from "@/lib/supabase-server";
-
-/** Sólo el registro público puede crear cuentas; los roles se resuelven por nombre. */
-const PUBLIC_ROLES = ["Cliente", "Vendedor"];
 
 function hasErrors(errors: Record<string, string>): boolean {
   return Object.keys(errors).length > 0;
@@ -85,7 +83,11 @@ export async function signUp(input: RegistrationInput): Promise<ActionResult> {
       .maybeSingle(),
   ]);
 
-  if (!role || !locality || !PUBLIC_ROLES.includes(input.role)) {
+  if (
+    !role ||
+    !locality ||
+    !PUBLIC_REGISTRATION_ROLE_NAMES.includes(input.role)
+  ) {
     return {
       ok: false,
       error: "El tipo de cuenta o la localidad seleccionada no está disponible.",

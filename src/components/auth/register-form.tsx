@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { signUp } from "@/lib/auth/actions";
+import { PUBLIC_REGISTRATION_ROLES } from "@/lib/auth/public-roles";
 import type { RegistrationInput } from "@/lib/auth/types";
 import {
   validateRegistration,
@@ -23,7 +24,7 @@ const initialValues: RegistrationInput = {
   email: "",
   password: "",
   phone: "",
-  role: "Cliente",
+  role: PUBLIC_REGISTRATION_ROLES[0].value,
   firstName: "",
   lastName: "",
   motherLastName: "",
@@ -171,8 +172,11 @@ export function RegisterForm({
             value={values.role}
             onChange={update("role")}
           >
-            <option value="Cliente">Comprador</option>
-            <option value="Vendedor">Vendedor</option>
+            {PUBLIC_REGISTRATION_ROLES.map((role) => (
+              <option key={role.value} value={role.value}>
+                {role.label}
+              </option>
+            ))}
           </select>
           {fieldError("role")}
           <p className="text-xs text-muted">
