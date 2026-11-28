@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
     template: "%s | RASSA JALA",
   },
   description: "Plataforma de comercialización semanal de productos agrícolas.",
+  manifest: "/manifest.webmanifest",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#24452f",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -29,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
+        <PwaRegister />
       </body>
     </html>
   );
