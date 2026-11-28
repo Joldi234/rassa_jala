@@ -1,33 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Implementar login con Supabase Auth
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
   };
 
   return (
-    <div className="flex h-screen items-center justify-center bg-zinc-50/50">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-center">Iniciar sesión</CardTitle>
-          <CardFooter>
-            <p className="text-sm text-center text-muted">
-              Accede a tu cuenta de RASSA JALA
-            </p>
-          </CardFooter>
+          <p className="text-center text-sm text-muted">
+            Accede a tu cuenta de RASSA JALA
+          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -36,9 +39,10 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder="correo@ejemplo.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
                 prefix={<Mail className="h-4 w-4 text-muted" />}
               />
             </div>
@@ -47,12 +51,13 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 prefix={<Lock className="h-4 w-4 text-muted" />}
               />
-              <div className="flex items-end justify-end">
+              <div className="flex justify-end">
                 <Link href="#" className="text-sm text-primary hover:underline">
                   ¿Olvidaste tu contraseña?
                 </Link>
@@ -63,9 +68,13 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter>
-          <Separator>o continuar con</Separator>
-          <Button className="w-full h-10 border border-input bg-background hover:bg-accent">
+        <CardFooter className="flex-col items-stretch gap-4">
+          <div className="flex items-center gap-3">
+            <Separator className="flex-1" />
+            <span className="text-xs text-muted">o continuar con</span>
+            <Separator className="flex-1" />
+          </div>
+          <Button variant="outline" className="w-full">
             Iniciar sesión con Google
           </Button>
         </CardFooter>
