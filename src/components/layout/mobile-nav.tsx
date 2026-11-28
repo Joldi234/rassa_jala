@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Home, User } from "lucide-react";
+import { ClipboardList, Home, ReceiptText, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Inicio", href: "/market", icon: Home },
   { name: "Pedidos", href: "/market/pedidos", icon: ClipboardList },
+  { name: "Recibos", href: "/market/recibos", icon: ReceiptText },
   { name: "Perfil", href: "/market/perfil", icon: User },
 ];
 

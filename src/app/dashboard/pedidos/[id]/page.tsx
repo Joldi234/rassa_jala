@@ -22,6 +22,7 @@ import {
   STATUS_LABELS,
   STATUS_VARIANTS,
 } from "@/lib/orders/rules";
+import { PAYMENT_REQUIRED_STATUS } from "@/lib/payments/rules";
 
 export default async function PedidoPanelPage({
   params,
@@ -93,6 +94,13 @@ export default async function PedidoPanelPage({
             <p className="text-xs text-muted">
               Este pedido aún no está asignado; al gestionarlo se asigna automáticamente.
             </p>
+          )}
+          {order.status === PAYMENT_REQUIRED_STATUS && order.canManage && (
+            <Button asChild size="sm">
+              <Link href={`/dashboard/pagos/nuevo?id=${order.id}`}>
+                Registrar pago
+              </Link>
+            </Button>
           )}
           <div className="flex justify-between text-sm">
             <span className="text-muted">Total</span>

@@ -175,6 +175,7 @@ type PagoRow = {
   fk_tipo: number;
   monto: number;
   referencia: string | null;
+  folio: string;
   creado_en: string;
 };
 
@@ -427,6 +428,16 @@ type OrderStatusResult = {
   fk_vendedor: number | null;
 };
 
+type PaymentResult = {
+  id_pago: number;
+  folio: string;
+  pedido: number;
+  monto: number;
+  referencia: string | null;
+  creado_en: string;
+  reutilizado: boolean;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -462,6 +473,15 @@ export type Database = {
       cambiar_estado_pedido: {
         Args: { p_pedido: number; p_estado: string };
         Returns: OrderStatusResult;
+      };
+      registrar_pago: {
+        Args: {
+          p_pedido: number;
+          p_tipo: number;
+          p_monto: number;
+          p_referencia: string;
+        };
+        Returns: PaymentResult;
       };
     };
     Enums: Record<string, never>;
