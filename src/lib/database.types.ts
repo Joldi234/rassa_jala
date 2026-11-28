@@ -218,6 +218,9 @@ type ConversacionRow = {
   tipo: boolean;
   creado_en: string;
   estado: boolean;
+  fk_familia: number | null;
+  nombre_override: string | null;
+  creado_por: number | null;
 };
 
 type IntegrantesRow = {
@@ -226,6 +229,7 @@ type IntegrantesRow = {
   fk_conversacion: number;
   creado_en: string;
   estado: boolean;
+  rol: string;
 };
 
 type MensajeRow = {
@@ -236,6 +240,8 @@ type MensajeRow = {
   leido: boolean;
   creado_en: string;
   estado: boolean;
+  editado_en: string | null;
+  clave_cliente: string | null;
 };
 
 type DocumentoRow = {
@@ -403,9 +409,23 @@ type OptionalColumns = {
     | "estado"
     | "creado_en";
   logs: "id_log" | "creado_en" | "estado";
-  conversacion: "id_conversacion" | "nombre" | "creado_en" | "estado";
-  integrantes: "id_miembro" | "creado_en" | "estado";
-  mensaje: "id_mensaje" | "contenido" | "leido" | "creado_en" | "estado";
+  conversacion:
+    | "id_conversacion"
+    | "nombre"
+    | "creado_en"
+    | "estado"
+    | "fk_familia"
+    | "nombre_override"
+    | "creado_por";
+  integrantes: "id_miembro" | "creado_en" | "estado" | "rol";
+  mensaje:
+    | "id_mensaje"
+    | "contenido"
+    | "leido"
+    | "creado_en"
+    | "estado"
+    | "editado_en"
+    | "clave_cliente";
   documento: "id_documento" | "creado_en" | "estado";
   mensajes_documentos: "id_mensaje_documento" | "creado_en" | "estado";
   producto_imagen: "id_imagen" | "es_principal" | "creado_en";
@@ -650,6 +670,64 @@ export type Database = {
           p_agrupar: string;
         };
         Returns: WasteSummaryResult;
+      };
+      crear_familia: {
+        Args: { p_nombre: string; p_detalle: string; p_jefe: number };
+        Returns: number;
+      };
+      actualizar_familia: {
+        Args: { p_id: number; p_nombre: string; p_detalle: string };
+        Returns: null;
+      };
+      cambiar_jefe_familia: {
+        Args: { p_id: number; p_usuario: number };
+        Returns: null;
+      };
+      agregar_miembro_familia: {
+        Args: { p_id: number; p_usuario: number };
+        Returns: null;
+      };
+      remover_miembro_familia: {
+        Args: { p_id: number; p_usuario: number };
+        Returns: null;
+      };
+      eliminar_familia: {
+        Args: { p_id: number; p_permanente: boolean };
+        Returns: null;
+      };
+      restaurar_familia: { Args: { p_id: number }; Returns: null };
+      crear_conversacion_privada: { Args: { p_otro: number }; Returns: number };
+      crear_conversacion_grupal: {
+        Args: { p_nombre: string; p_usuarios: number[] };
+        Returns: number;
+      };
+      enviar_mensaje: {
+        Args: {
+          p_conversacion: number;
+          p_contenido: string;
+          p_clave_cliente: string | null;
+        };
+        Returns: number;
+      };
+      editar_mensaje: {
+        Args: { p_mensaje: number; p_contenido: string };
+        Returns: null;
+      };
+      marcar_mensajes_leidos: {
+        Args: { p_conversacion: number };
+        Returns: null;
+      };
+      renombrar_conversacion: {
+        Args: { p_conversacion: number; p_nombre: string };
+        Returns: null;
+      };
+      agregar_integrante_conversacion: {
+        Args: { p_conversacion: number; p_usuario: number };
+        Returns: null;
+      };
+      remover_integrante_conversacion: {
+        Args: { p_conversacion: number; p_usuario: number };
+        Returns: null;
       };
     };
     Enums: Record<string, never>;
