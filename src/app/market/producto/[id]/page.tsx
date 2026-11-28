@@ -3,21 +3,32 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
+import { getSessionContext } from "@/lib/auth/roles";
 import { getCurrentPublication } from "@/lib/data";
 import { mxnFormatter } from "@/lib/format";
+import { createOrder } from "@/lib/orders/actions";
+import { computeOrderTotals } from "@/lib/orders/rules";
 import { formatMexicanDate } from "@/lib/week";
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const { id } = await params;
+  const { error } = await searchParams;
   const productId = Number(id);
   if (!Number.isInteger(productId) || productId <= 0) notFound();
 
-  const publications = await getCurrentPublication();
+  const [publications, session] = await Promise.all([
+    getCurrentPublication(),
+    getSessionContext(),
+  ]);
   const match = publications
     .flatMap((publication) =>
       publication.items.map((item) => ({ item, publication })),
@@ -28,6 +39,8 @@ export default async function ProductDetailPage({
 
   const { item, publication } = match;
   const publishedAt = formatMexicanDate(publication.publishedAt);
+  const isClient = session?.roles.includes("Cliente") ?? false;
+  const unitTotals = computeOrderTotals([{ price: item.price, quantity: 1 }]);
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
@@ -40,6 +53,8 @@ export default async function ProductDetailPage({
           </Button>
         }
       />
+
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <Card className="overflow-hidden">
         <div className="h-64 w-full bg-muted">
@@ -82,6 +97,38 @@ export default async function ProductDetailPage({
           </div>
         </CardContent>
       </Card>
+
+      {isClient && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Realizar pedido</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 p-4">
+            <form action={createOrder} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <input type="hidden" name="id_producto_semanal" value={item.id} />
+              <div className="flex w-full flex-col gap-2 sm:max-w-40">
+                <Label htmlFor="cantidad">Cantidad</Label>
+                <Input
+                  id="cantidad"
+                  name="cantidad"
+                  type="number"
+                  min={1}
+                  max={item.stock}
+                  defaultValue={1}
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={item.stock <= 0}>
+                Pedir
+              </Button>
+            </form>
+            <p className="text-xs text-muted">
+              Total estimado por unidad: {mxnFormatter.format(unitTotals.total)}.
+              El precio y el IVA se recalculan en servidor al confirmar el pedido.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </main>
   );
 }

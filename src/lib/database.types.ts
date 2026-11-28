@@ -407,6 +407,26 @@ type TableDefinition<Row, Optional extends keyof Row> = {
   Relationships: [];
 };
 
+type OrderRpcItem = {
+  id_producto_semanal: number;
+  cantidad: number;
+};
+
+type OrderCreateResult = {
+  id_pedido: number;
+  estado: string;
+  subtotal: number;
+  iva: number;
+  total: number;
+  creado_en: string;
+};
+
+type OrderStatusResult = {
+  id_pedido: number;
+  estado: string;
+  fk_vendedor: number | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -435,6 +455,14 @@ export type Database = {
       };
       auth_puede_ver_pedido: { Args: { p_pedido: number }; Returns: boolean };
       auth_puede_editar_pedido: { Args: { p_pedido: number }; Returns: boolean };
+      crear_pedido: {
+        Args: { p_cliente: number; p_items: OrderRpcItem[] };
+        Returns: OrderCreateResult;
+      };
+      cambiar_estado_pedido: {
+        Args: { p_pedido: number; p_estado: string };
+        Returns: OrderStatusResult;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
