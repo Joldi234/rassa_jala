@@ -195,7 +195,9 @@ export function canManageOrder(
   order: OrderAccess,
 ): boolean {
   if (context.roles.includes("Admin")) return true;
+  if (!context.roles.includes("Vendedor")) return false;
   return (
-    context.roles.includes("Vendedor") && order.sellerId === context.userId
+    order.sellerId === context.userId ||
+    (order.sellerId === null && order.status === "pendiente")
   );
 }

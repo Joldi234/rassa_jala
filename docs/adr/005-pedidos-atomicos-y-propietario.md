@@ -22,11 +22,12 @@ lo que un INSERT no puede proporcionarlas.
    límite de crédito del cliente y sus familiares activos, descuenta stock,
    inserta cabecera, detalle e historial, y omite las columnas generadas.
 2. Todo cambio de estado pasa por `cambiar_estado_pedido(pedido, estado)`. Bloquea
-   la cabecera, verifica dueño, expiración, estado terminal y secuencia, escribe
-   el historial y asigna el pedido al primer Vendedor que lo avanza.
+   la cabecera, verifica permiso (dueño asignado, Admin o reclamo de pendiente sin
+   asignar), expiración, estado terminal y secuencia, escribe el historial y asigna
+   el pedido al primer Vendedor que lo gestiona.
 3. Los helper de RLS se reducen a: cliente dueño, Admin, y Vendedor con pedido
-   asignado. Un Vendedor puede **ver** los pedientes sin asignar para reclamarlos,
-   pero no editarlos directamente. El historial y el detalle quedan detrás del
+   asignado o pendiente sin asignar. Un Vendedor puede **ver** los pedientes sin
+   asignar y reclamarlos sólo a través del RPC; no los edita directamente. El historial y el detalle quedan detrás del
    mismo helper; la inserción directa de pedidos se cierra con `WITH CHECK (false)`.
 4. Las reglas puras de dinero, estados, expiración y propiedad viven en
    `src/lib/orders/rules.ts` y se comprueban con aserciones deterministas. La

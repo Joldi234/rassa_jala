@@ -315,7 +315,13 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Pedido no encontrado.' USING ERRCODE = 'P0002';
     END IF;
-    IF NOT v_es_admin AND v_vendedor IS DISTINCT FROM v_auth THEN
+    IF NOT v_es_admin
+       AND v_vendedor IS DISTINCT FROM v_auth
+       AND NOT (
+           v_es_vendedor AND v_vendedor IS NULL
+           AND v_estado_actual = 'pendiente'
+       )
+    THEN
         RAISE EXCEPTION 'No tienes permiso para gestionar este pedido.'
             USING ERRCODE = '42501';
     END IF;

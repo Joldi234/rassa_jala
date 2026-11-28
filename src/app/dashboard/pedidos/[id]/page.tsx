@@ -89,9 +89,9 @@ export default async function PedidoPanelPage({
               Actualizar estado
             </Button>
           </form>
-          {!order.canManage && (
+          {order.sellerId === null && order.status === "pendiente" && (
             <p className="text-xs text-muted">
-              Este pedido aún no está asignado; avanzarlo lo asigna automáticamente.
+              Este pedido aún no está asignado; al gestionarlo se asigna automáticamente.
             </p>
           )}
           <div className="flex justify-between text-sm">
