@@ -1,0 +1,446 @@
+/**
+ * Tipos derivados de supabase/migrations/000..002.
+ * Fuente: esquema real versionado, no el modelo de Django.
+ * Regenerar a mano cuando se agregue una migración con columnas nuevas.
+ */
+
+type RoleRow = {
+  id_rol: number;
+  nombre_rol: string;
+  descripcion: string;
+  creado_en: string;
+  estado: boolean;
+};
+
+type CategoriaProductoRow = {
+  id_categoria: number;
+  nombre: string;
+  descripcion: string;
+  creado_en: string;
+  estado: boolean;
+};
+
+type UnidadRow = {
+  id_unidad: number;
+  tipo: string;
+  creado_en: string;
+  estado: boolean;
+};
+
+type EstadoPedidoRow = {
+  id_estado: number;
+  tipo_estado: string;
+  descripcion: string;
+  creado_en: string;
+};
+
+type DecisionMermaRow = {
+  id_decision: number;
+  decision: string;
+  creado_en: string;
+  estado: boolean;
+};
+
+type TipoPagoRow = {
+  id_tipo_pago: number;
+  nombre: string;
+  creado_en: string;
+};
+
+type MunicipioRow = {
+  id_municipio: number;
+  nombre: string;
+};
+
+type LocalidadRow = {
+  id_localidad: number;
+  nombre: string;
+  fk_municipio: number;
+};
+
+type PersonaRow = {
+  id_persona: number;
+  nombre: string;
+  apellido_paterno: string;
+  apellido_materno: string | null;
+  fecha_nacimiento: string;
+  sexo: "M" | "F" | "O";
+  domicilio: string;
+  fk_localidad: number | null;
+  creado_en: string;
+  estado: boolean;
+};
+
+type UsuarioRow = {
+  id_usuario: number;
+  fk_persona: number;
+  telefono: string;
+  /** Columna heredada del esquema original; la autenticación usa Supabase Auth. */
+  contrasenia: string;
+  correo: string;
+  fk_rol: number;
+  creado_en: string;
+  estado: boolean;
+  auth_user_id: string | null;
+};
+
+type UsuarioRolesRow = {
+  fk_usuario: number;
+  fk_rol: number;
+  creado_en: string;
+  estado: boolean;
+};
+
+type FamiliaRow = {
+  id_familia: number;
+  fk_jefe_familia: number;
+  nombre_familia: string;
+  detalle_familia: string | null;
+  creado_en: string;
+  estado: boolean;
+};
+
+type FamiliaUsuarioRow = {
+  id_familia_usuario: number;
+  fk_usuario: number;
+  fk_familia: number;
+  estado: boolean;
+  creado_en: string;
+};
+
+type LimiteClienteRow = {
+  id_limite: number;
+  fk_usuario: number;
+  monto: number;
+  creado_en: string;
+};
+
+type ProductoRow = {
+  id_producto: number;
+  nombre_producto: string;
+  fk_categoria: number;
+  es_perecedero: boolean;
+  estado: boolean;
+  creado_en: string;
+};
+
+type PublicacionSemanalRow = {
+  id_publicacion: number;
+  fk_agricultor: number;
+  fecha_publicacion: string;
+  semana: number;
+  estado: "borrador" | "publicado" | "cerrado";
+  creado_en: string;
+};
+
+type ProductoSemanalRow = {
+  id_producto_semanal: number;
+  fk_publicacion: number;
+  fk_producto: number;
+  fk_unidad: number;
+  stock: number;
+  precio: number;
+  foto: string | null;
+  estado: string;
+  creado_en: string;
+};
+
+type PedidoCabeceraRow = {
+  id_pedido: number;
+  fk_cliente: number;
+  fk_estado: number;
+  subtotal: number;
+  iva: number;
+  fk_vendedor: number | null;
+  fecha_expiracion: string | null;
+  total: number;
+  creado_en: string;
+};
+
+type DetallePedidoRow = {
+  id_detalle: number;
+  fk_pedido: number;
+  fk_producto_semanal: number;
+  nombre_producto: string;
+  precio_unitario: number;
+  cantidad: number;
+  importe: number;
+  creado_en: string;
+};
+
+type PagoRow = {
+  id_pago: number;
+  fk_pedido: number;
+  fk_tipo: number;
+  monto: number;
+  referencia: string | null;
+  creado_en: string;
+};
+
+type MermaRow = {
+  id_merma: number;
+  fk_producto_semanal: number;
+  cantidad: number;
+  motivo: string;
+  comentarios: string | null;
+  fk_decision: number;
+  creado_en: string;
+  estado: boolean;
+};
+
+type CorteRow = {
+  id_corte: number;
+  monto_real: number;
+  monto_teorico: number;
+  diferencia: number;
+  estado: "abierto" | "cerrado" | "cuadrado";
+  creado_en: string;
+};
+
+type LogsRow = {
+  id_log: number;
+  fk_usuario: number;
+  descripcion: string;
+  ip: string;
+  dispositivo: string;
+  creado_en: string;
+  estado: boolean;
+};
+
+type ConversacionRow = {
+  id_conversacion: number;
+  nombre: string | null;
+  tipo: boolean;
+  creado_en: string;
+  estado: boolean;
+};
+
+type IntegrantesRow = {
+  id_miembro: number;
+  fk_usuario: number;
+  fk_conversacion: number;
+  creado_en: string;
+  estado: boolean;
+};
+
+type MensajeRow = {
+  id_mensaje: number;
+  fk_emisor: number;
+  fk_conversacion: number;
+  contenido: string | null;
+  leido: boolean;
+  creado_en: string;
+  estado: boolean;
+};
+
+type DocumentoRow = {
+  id_documento: number;
+  fk_usuario: number;
+  nombre_documento: string;
+  url_documento: string;
+  tipo_documento: "imagen" | "audio" | "video";
+  creado_en: string;
+  estado: boolean;
+};
+
+type MensajesDocumentosRow = {
+  id_mensaje_documento: number;
+  fk_mensaje: number;
+  fk_documento: number;
+  creado_en: string;
+  estado: boolean;
+};
+
+type ProductoImagenRow = {
+  id_imagen: number;
+  fk_producto: number;
+  url: string;
+  es_principal: boolean;
+  creado_en: string;
+};
+
+type RecoleccionRow = {
+  id_recoleccion: number;
+  fk_agricultor: number;
+  fecha_recoleccion: string;
+  hora_inicio: string | null;
+  hora_fin: string | null;
+  estado: "pendiente" | "en_ruta" | "recolectado" | "cancelado";
+  comentarios: string | null;
+  creado_en: string;
+};
+
+type HistorialEstadoPedidoRow = {
+  id_historial: number;
+  fk_pedido: number;
+  fk_estado_anterior: number | null;
+  fk_estado_nuevo: number;
+  fk_cambiado_por: number;
+  creado_en: string;
+};
+
+type ReciboRow = {
+  id_recibo: number;
+  fk_pago: number;
+  fk_pedido: number;
+  folio: string;
+  monto: number;
+  creado_en: string;
+};
+
+type LiquidacionRow = {
+  id_liquidacion: number;
+  fk_agricultor: number;
+  periodo_inicio: string;
+  periodo_fin: string;
+  monto_ventas: number;
+  comision: number;
+  monto_liquidar: number;
+  fk_pago_liquidacion: number | null;
+  estado: "pendiente" | "pagada" | "parcial";
+  creado_en: string;
+};
+
+type Rows = {
+  roles: RoleRow;
+  categoria_producto: CategoriaProductoRow;
+  unidad: UnidadRow;
+  estado_pedido: EstadoPedidoRow;
+  decision_merma: DecisionMermaRow;
+  tipo_pago: TipoPagoRow;
+  municipio: MunicipioRow;
+  localidad: LocalidadRow;
+  persona: PersonaRow;
+  usuario: UsuarioRow;
+  usuario_roles: UsuarioRolesRow;
+  familia: FamiliaRow;
+  familia_usuario: FamiliaUsuarioRow;
+  limite_cliente: LimiteClienteRow;
+  producto: ProductoRow;
+  publicacion_semanal: PublicacionSemanalRow;
+  producto_semanal: ProductoSemanalRow;
+  pedido_cabecera: PedidoCabeceraRow;
+  detalle_pedido: DetallePedidoRow;
+  pago: PagoRow;
+  merma: MermaRow;
+  corte: CorteRow;
+  logs: LogsRow;
+  conversacion: ConversacionRow;
+  integrantes: IntegrantesRow;
+  mensaje: MensajeRow;
+  documento: DocumentoRow;
+  mensajes_documentos: MensajesDocumentosRow;
+  producto_imagen: ProductoImagenRow;
+  recoleccion: RecoleccionRow;
+  historial_estado_pedido: HistorialEstadoPedidoRow;
+  recibo: ReciboRow;
+  liquidacion: LiquidacionRow;
+};
+
+/** Columnas con DEFAULT, nullable o generadas: omitibles en INSERT. */
+type OptionalColumns = {
+  roles: "id_rol" | "creado_en" | "estado";
+  categoria_producto: "id_categoria" | "creado_en" | "estado";
+  unidad: "id_unidad" | "creado_en" | "estado";
+  estado_pedido: "id_estado" | "creado_en";
+  decision_merma: "id_decision" | "creado_en" | "estado";
+  tipo_pago: "id_tipo_pago" | "creado_en";
+  municipio: "id_municipio";
+  localidad: "id_localidad";
+  persona:
+    | "id_persona"
+    | "apellido_materno"
+    | "fk_localidad"
+    | "creado_en"
+    | "estado";
+  usuario: "id_usuario" | "creado_en" | "estado" | "auth_user_id";
+  usuario_roles: "creado_en" | "estado";
+  familia: "id_familia" | "detalle_familia" | "creado_en" | "estado";
+  familia_usuario: "id_familia_usuario" | "estado" | "creado_en";
+  limite_cliente: "id_limite" | "creado_en";
+  producto: "id_producto" | "es_perecedero" | "estado" | "creado_en";
+  publicacion_semanal: "id_publicacion" | "estado" | "creado_en";
+  producto_semanal: "id_producto_semanal" | "foto" | "estado" | "creado_en";
+  pedido_cabecera:
+    | "id_pedido"
+    | "fk_estado"
+    | "fk_vendedor"
+    | "fecha_expiracion"
+    | "total"
+    | "creado_en";
+  detalle_pedido: "id_detalle" | "importe" | "creado_en";
+  pago: "id_pago" | "referencia" | "creado_en";
+  merma: "id_merma" | "comentarios" | "creado_en" | "estado";
+  corte: "id_corte" | "diferencia" | "estado" | "creado_en";
+  logs: "id_log" | "creado_en" | "estado";
+  conversacion: "id_conversacion" | "nombre" | "creado_en" | "estado";
+  integrantes: "id_miembro" | "creado_en" | "estado";
+  mensaje: "id_mensaje" | "contenido" | "leido" | "creado_en" | "estado";
+  documento: "id_documento" | "creado_en" | "estado";
+  mensajes_documentos: "id_mensaje_documento" | "creado_en" | "estado";
+  producto_imagen: "id_imagen" | "es_principal" | "creado_en";
+  recoleccion:
+    | "id_recoleccion"
+    | "hora_inicio"
+    | "hora_fin"
+    | "estado"
+    | "comentarios"
+    | "creado_en";
+  historial_estado_pedido:
+    | "id_historial"
+    | "fk_estado_anterior"
+    | "creado_en";
+  recibo: "id_recibo" | "creado_en";
+  liquidacion:
+    | "id_liquidacion"
+    | "monto_liquidar"
+    | "fk_pago_liquidacion"
+    | "estado"
+    | "creado_en";
+} satisfies { [K in keyof Rows]: keyof Rows[K] };
+
+type TableDefinition<Row, Optional extends keyof Row> = {
+  Row: Row;
+  Insert: Omit<Row, Optional> & Partial<Pick<Row, Optional>>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      [K in keyof Rows]: TableDefinition<
+        Rows[K],
+        Extract<OptionalColumns[K], keyof Rows[K]>
+      >;
+    };
+    Views: Record<string, never>;
+    Functions: {
+      auth_usuario_id: { Args: Record<string, never>; Returns: number | null };
+      auth_persona_id: { Args: Record<string, never>; Returns: number | null };
+      auth_tiene_rol: { Args: { p_rol: string }; Returns: boolean };
+      auth_es_integrante: {
+        Args: { p_conversacion: number };
+        Returns: boolean;
+      };
+      auth_es_jefe_familia: { Args: { p_familia: number }; Returns: boolean };
+      auth_es_propietario_publicacion: {
+        Args: { p_publicacion: number };
+        Returns: boolean;
+      };
+      auth_es_propietario_prodsem: {
+        Args: { p_producto_semanal: number };
+        Returns: boolean;
+      };
+      auth_puede_ver_pedido: { Args: { p_pedido: number }; Returns: boolean };
+      auth_puede_editar_pedido: { Args: { p_pedido: number }; Returns: boolean };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};
+
+export type DatabaseTable = keyof Database["public"]["Tables"];
+export type RowOf<T extends DatabaseTable> = Database["public"]["Tables"][T]["Row"];
+export type InsertOf<T extends DatabaseTable> = Database["public"]["Tables"][T]["Insert"];
+export type UpdateOf<T extends DatabaseTable> = Database["public"]["Tables"][T]["Update"];
