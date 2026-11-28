@@ -182,6 +182,7 @@ type PagoRow = {
 type MermaRow = {
   id_merma: number;
   fk_producto_semanal: number;
+  fk_pedido: number | null;
   cantidad: number;
   motivo: string;
   comentarios: string | null;
@@ -274,6 +275,15 @@ type RecoleccionRow = {
   creado_en: string;
 };
 
+type HistorialEstadoRecoleccionRow = {
+  id_historial: number;
+  fk_recoleccion: number;
+  estado_anterior: string | null;
+  estado_nuevo: string;
+  fk_cambiado_por: number | null;
+  creado_en: string;
+};
+
 type HistorialEstadoPedidoRow = {
   id_historial: number;
   fk_pedido: number;
@@ -344,6 +354,7 @@ type Rows = {
   mensajes_documentos: MensajesDocumentosRow;
   producto_imagen: ProductoImagenRow;
   recoleccion: RecoleccionRow;
+  historial_estado_recoleccion: HistorialEstadoRecoleccionRow;
   historial_estado_pedido: HistorialEstadoPedidoRow;
   recibo: ReciboRow;
   liquidacion: LiquidacionRow;
@@ -383,7 +394,7 @@ type OptionalColumns = {
     | "creado_en";
   detalle_pedido: "id_detalle" | "importe" | "creado_en";
   pago: "id_pago" | "fk_pedido" | "referencia" | "creado_en";
-  merma: "id_merma" | "comentarios" | "creado_en" | "estado";
+  merma: "id_merma" | "fk_pedido" | "comentarios" | "creado_en" | "estado";
   corte:
     | "id_corte"
     | "fk_vendedor"
@@ -404,6 +415,11 @@ type OptionalColumns = {
     | "hora_fin"
     | "estado"
     | "comentarios"
+    | "creado_en";
+  historial_estado_recoleccion:
+    | "id_historial"
+    | "estado_anterior"
+    | "fk_cambiado_por"
     | "creado_en";
   historial_estado_pedido:
     | "id_historial"
@@ -477,6 +493,44 @@ type SettlementPaymentResult = {
   reutilizado: boolean;
 };
 
+type CollectionResult = {
+  id_recoleccion: number;
+  fk_agricultor: number;
+  fecha_recoleccion: string;
+  hora_inicio: string | null;
+  hora_fin: string | null;
+  estado: string;
+  comentarios: string | null;
+  ya_cancelada?: boolean;
+};
+
+type WasteResult = {
+  id_merma: number;
+  fk_producto_semanal: number;
+  fk_pedido: number | null;
+  cantidad: number;
+  motivo: string;
+  fk_decision: number;
+  creado_en: string;
+};
+
+type WasteSummaryResult = {
+  total_general: number;
+  producto_mas_afectado: {
+    id_producto: number;
+    producto: string;
+    total_cantidad: number;
+  } | null;
+  detalle: Array<{
+    periodo: string;
+    fk_producto: number;
+    producto: string;
+    decision: string;
+    total_cantidad: number;
+    total_mermas: number;
+  }>;
+};
+
 type CashCutResult = {
   id_corte: number;
   fecha: string;
@@ -547,6 +601,55 @@ export type Database = {
       registrar_corte: {
         Args: { p_monto_real: number; p_fecha: string };
         Returns: CashCutResult;
+      };
+      programar_recoleccion: {
+        Args: {
+          p_agricultor: number;
+          p_fecha: string;
+          p_hora_inicio: string | null;
+          p_hora_fin: string | null;
+          p_comentarios: string | null;
+        };
+        Returns: CollectionResult;
+      };
+      editar_recoleccion: {
+        Args: {
+          p_id: number;
+          p_agricultor: number;
+          p_fecha: string;
+          p_hora_inicio: string | null;
+          p_hora_fin: string | null;
+          p_comentarios: string | null;
+        };
+        Returns: CollectionResult;
+      };
+      cambiar_estado_recoleccion: {
+        Args: { p_id: number; p_estado: string };
+        Returns: CollectionResult;
+      };
+      cancelar_recoleccion: {
+        Args: { p_id: number };
+        Returns: CollectionResult;
+      };
+      registrar_merma: {
+        Args: {
+          p_producto_semanal: number;
+          p_pedido: number;
+          p_cantidad: number;
+          p_motivo: string;
+          p_comentarios: string | null;
+          p_decision: number;
+        };
+        Returns: WasteResult;
+      };
+      resumen_mermas: {
+        Args: {
+          p_desde: string | null;
+          p_hasta: string | null;
+          p_producto: number | null;
+          p_agrupar: string;
+        };
+        Returns: WasteSummaryResult;
       };
     };
     Enums: Record<string, never>;

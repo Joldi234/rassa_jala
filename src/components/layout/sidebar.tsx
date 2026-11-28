@@ -11,6 +11,7 @@ const navigation = [
   { name: "Productos", href: "/dashboard/productos", icon: ClipboardList },
   { name: "Pedidos", href: "/dashboard/pedidos", icon: ShoppingCart },
   { name: "Recolecciones", href: "/dashboard/recoleccion", icon: Truck },
+  { name: "Mermas", href: "/dashboard/mermas", icon: ClipboardList },
   { name: "Liquidaciones", href: "/dashboard/liquidaciones", icon: DollarSign },
   { name: "Corte de caja", href: "/dashboard/cortes", icon: Wallet },
   { name: "Usuarios", href: "/dashboard/usuarios", icon: Users },
