@@ -5,15 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentPublication } from "@/lib/data";
-
-const priceFormatter = new Intl.NumberFormat("es-MX", {
-  style: "currency",
-  currency: "MXN",
-});
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "long",
-  timeZone: "America/Mexico_City",
-});
+import { mxnFormatter } from "@/lib/format";
+import { formatMexicanDate } from "@/lib/week";
 
 export default async function ProductDetailPage({
   params,
@@ -34,9 +27,7 @@ export default async function ProductDetailPage({
   if (!match) notFound();
 
   const { item, publication } = match;
-  const publishedAt = dateFormatter.format(
-    new Date(`${publication.publishedAt}T12:00:00Z`),
-  );
+  const publishedAt = formatMexicanDate(publication.publishedAt);
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
@@ -74,7 +65,7 @@ export default async function ProductDetailPage({
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted">Precio por {item.unit}</span>
             <span className="text-lg font-semibold text-foreground">
-              {priceFormatter.format(item.price)}
+              {mxnFormatter.format(item.price)}
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">

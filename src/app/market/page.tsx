@@ -6,11 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentPublication, type CurrentCatalogItem } from "@/lib/data";
-
-const priceFormatter = new Intl.NumberFormat("es-MX", {
-  style: "currency",
-  currency: "MXN",
-});
+import { mxnFormatter } from "@/lib/format";
 
 type MarketSearchParams = {
   q?: string | string[];
@@ -47,7 +43,7 @@ function catalogCard(item: CurrentCatalogItem) {
       <CardContent className="flex flex-col gap-1 text-sm">
         <span>{item.category}</span>
         <span className="font-semibold text-foreground">
-          {priceFormatter.format(item.price)} / {item.unit}
+          {mxnFormatter.format(item.price)} / {item.unit}
         </span>
       </CardContent>
       <CardFooter className="justify-between gap-2">

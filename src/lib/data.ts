@@ -1,5 +1,8 @@
 import { getAdminClient, getServerClient } from "@/lib/supabase-server";
 import type { RassaClient } from "@/lib/supabase";
+import { currentWeekRange } from "@/lib/week";
+
+export { currentWeekRange };
 
 /** Perfil del usuario autenticado, vinculado por auth_user_id. */
 export async function getCurrentProfile(client?: RassaClient) {
@@ -60,8 +63,6 @@ export async function getLocalities(): Promise<
 }
 
 const PUBLICATION_LIMIT = 100;
-const MEXICO_TIME_ZONE = "America/Mexico_City";
-const DAY_IN_MS = 86_400_000;
 
 export type CurrentCatalogItem = {
   id: number;
@@ -83,38 +84,6 @@ export type CurrentPublication = {
   farmer: string;
   items: CurrentCatalogItem[];
 };
-
-/** Fecha de México sin depender del huso del servidor ni de toISOString(). */
-function isoDateInMexico(now: Date): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: MEXICO_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((item) => item.type === type)?.value;
-  const year = part("year");
-  const month = part("month");
-  const day = part("day");
-  if (!year || !month || !day) {
-    throw new Error("No se pudo resolver la fecha local de México.");
-  }
-  return `${year}-${month}-${day}`;
-}
-
-/** Lunes y domingo de la semana ISO de la fecha local de México. */
-export function currentWeekRange(now: Date = new Date()) {
-  const [year, month, day] = isoDateInMexico(now).split("-").map(Number);
-  const todayUtc = Date.UTC(year, month - 1, day);
-  const weekday = new Date(todayUtc).getUTCDay();
-  const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
-  const monday = new Date(todayUtc + mondayOffset * DAY_IN_MS);
-  const sunday = new Date(todayUtc + (mondayOffset + 6) * DAY_IN_MS);
-  return {
-    start: monday.toISOString().slice(0, 10),
-    end: sunday.toISOString().slice(0, 10),
-  };
-}
 
 /** Sólo URLs http(s) absolutas; nunca confiamos en rutas relativas del navegador. */
 function safeMediaUrl(value: string | null | undefined): string | null {

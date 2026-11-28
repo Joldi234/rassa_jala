@@ -129,7 +129,8 @@ type PublicacionSemanalRow = {
   fk_agricultor: number;
   fecha_publicacion: string;
   semana: number;
-  estado: "borrador" | "publicado" | "cerrado";
+  anio: number;
+  estado: "borrador" | "publicado" | "cerrado" | "cancelado";
   creado_en: string;
 };
 
@@ -359,7 +360,7 @@ type OptionalColumns = {
   familia_usuario: "id_familia_usuario" | "estado" | "creado_en";
   limite_cliente: "id_limite" | "creado_en";
   producto: "id_producto" | "es_perecedero" | "estado" | "creado_en";
-  publicacion_semanal: "id_publicacion" | "estado" | "creado_en";
+  publicacion_semanal: "id_publicacion" | "anio" | "estado" | "creado_en";
   producto_semanal: "id_producto_semanal" | "foto" | "estado" | "creado_en";
   pedido_cabecera:
     | "id_pedido"
