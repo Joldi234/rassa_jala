@@ -51,6 +51,8 @@ export async function programarRecoleccion(formData: FormData): Promise<void> {
     datos.horaInicio,
     datos.horaFin,
     isoDateInMexico(),
+    false,
+    datos.comentarios,
   );
   if (!parsed.ok) fail(parsed.error);
 
@@ -80,6 +82,7 @@ export async function editarRecoleccion(formData: FormData): Promise<void> {
     datos.horaFin,
     isoDateInMexico(),
     true,
+    datos.comentarios,
   );
   if (!parsed.ok) fail(parsed.error);
 

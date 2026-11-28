@@ -29,6 +29,7 @@ export function validarRecoleccion(
   horaFin: string,
   hoy: string,
   permitirPasada = false,
+  comentarios = "",
 ): CollectionValidation {
   if (!Number.isInteger(agricultor) || agricultor <= 0) {
     return { ok: false, error: "Selecciona un agricultor." };
@@ -58,7 +59,7 @@ export function validarRecoleccion(
     fecha,
     horaInicio: inicio || null,
     horaFin: fin || null,
-    comentarios: null,
+    comentarios: comentarios.trim() || null,
   };
 }
 
