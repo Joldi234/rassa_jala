@@ -62,7 +62,7 @@ async function editablePublication(farmerId: number, id: number, route: string) 
   return publication;
 }
 
-export async function createPublication(_formData: FormData): Promise<void> {
+export async function createPublication(): Promise<void> {
   const farmerId = await requireFarmer();
   requireMonday(LIST_ROUTE);
 

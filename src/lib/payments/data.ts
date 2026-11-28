@@ -76,13 +76,18 @@ export async function listBuyerReceipts(): Promise<ReceiptSummary[]> {
     .limit(RECEIPT_LIMIT);
   if (error) throw new Error("No se pudieron cargar tus recibos.");
 
-  return (payments ?? []).map((payment) => ({
-    id: payment.id_pago,
-    folio: payment.folio,
-    pedido: payment.fk_pedido,
-    monto: payment.monto,
-    fechaPago: payment.creado_en,
-  }));
+  return (payments ?? []).flatMap((payment) => {
+    if (payment.fk_pedido === null) return [];
+    return [
+      {
+        id: payment.id_pago,
+        folio: payment.folio,
+        pedido: payment.fk_pedido,
+        monto: payment.monto,
+        fechaPago: payment.creado_en,
+      },
+    ];
+  });
 }
 
 export async function getPaymentForOrder(
@@ -147,7 +152,7 @@ export async function getReceipt(
     .select("*")
     .eq("id_pago", id)
     .maybeSingle();
-  if (error || !payment) return null;
+  if (error || !payment || payment.fk_pedido === null) return null;
 
   const { data: order } = await supabase
     .from("pedido_cabecera")

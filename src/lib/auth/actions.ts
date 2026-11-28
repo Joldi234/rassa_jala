@@ -16,6 +16,8 @@ import type {
   SignInInput,
 } from "@/lib/auth/types";
 import {
+  isSex,
+  validateEmail,
   validatePassword,
   validatePasswordChange,
   validateProfile,
@@ -66,6 +68,7 @@ export async function signIn(input: SignInInput): Promise<ActionResult> {
 export async function signUp(input: RegistrationInput): Promise<ActionResult> {
   const errors = validateRegistration(input);
   if (hasErrors(errors)) return { ok: false, errors };
+  if (!isSex(input.sex)) return { ok: false, error: "Selecciona un sexo válido." };
 
   const admin = getAdminClient();
   const localityId = Number(input.localityId);
@@ -180,6 +183,7 @@ export async function updateProfile(input: ProfileInput): Promise<ActionResult> 
 
   const errors = validateProfile(input);
   if (hasErrors(errors)) return { ok: false, errors };
+  if (!isSex(input.sex)) return { ok: false, error: "Selecciona un sexo válido." };
 
   const supabase = await getServerClient();
   const { error: userError } = await supabase

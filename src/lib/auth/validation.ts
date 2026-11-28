@@ -70,6 +70,10 @@ export function validateSignIn(email: string, password: string): FieldErrors {
   return errors;
 }
 
+export function isSex(value: string): value is "M" | "F" | "O" {
+  return value === "M" || value === "F" || value === "O";
+}
+
 function validateCommonProfile(input: ProfileInput): FieldErrors {
   const errors: FieldErrors = {};
   const checks: [string, string | null][] = [
@@ -85,7 +89,7 @@ function validateCommonProfile(input: ProfileInput): FieldErrors {
       validateName(input.motherLastName, "apellido materno"),
     ]);
   }
-  if (!["M", "F", "O"].includes(input.sex)) {
+  if (!isSex(input.sex)) {
     errors.sex = "Selecciona un sexo válido.";
   }
   if (!input.address.trim()) errors.address = "El domicilio es obligatorio.";

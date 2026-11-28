@@ -4,6 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
+export const instant = false;
+
 const geistSans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],

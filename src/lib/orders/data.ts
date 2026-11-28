@@ -15,7 +15,10 @@ import { getServerClient } from "@/lib/supabase-server";
 const ORDER_LIMIT = 100;
 const PRODUCT_PREVIEW_LIMIT = 3;
 
-type OrderHeader = RowOf<"pedido_cabecera">;
+type OrderHeader = Pick<
+  RowOf<"pedido_cabecera">,
+  "id_pedido" | "fk_estado" | "total" | "creado_en"
+>;
 
 export type OrderLine = {
   id: number;

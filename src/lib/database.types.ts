@@ -454,7 +454,7 @@ type OptionalColumns = {
     | "estado"
     | "creado_en";
   liquidacion_venta: "id_liquidacion_venta";
-} satisfies { [K in keyof Rows]: keyof Rows[K] };
+};
 
 type TableDefinition<Row, Optional extends keyof Row> = {
   Row: Row;

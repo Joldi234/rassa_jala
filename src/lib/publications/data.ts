@@ -31,7 +31,10 @@ const ITEM_FIELDS =
   "id_producto_semanal, fk_publicacion, fk_producto, fk_unidad, stock, precio, foto, estado";
 
 function toPublication(
-  row: RowOf<"publicacion_semanal">,
+  row: Pick<
+    RowOf<"publicacion_semanal">,
+    "id_publicacion" | "fecha_publicacion" | "semana" | "anio" | "estado"
+  >,
   items: FarmerPublicationItem[],
 ): FarmerPublication {
   return {
