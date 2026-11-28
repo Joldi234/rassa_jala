@@ -133,7 +133,7 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 | Módulos | Publicación semanal, pedidos, pagos y recibos, mermas, recolecciones, cortes, liquidaciones, familias y chat. |
 | Offline | Cola de mensajes en IndexedDB con clave idempotente y respaldo `/offline`. |
 | Pruebas | `npm test`: 8/8 pruebas de reglas puras en verde. |
-| Lint y build | No ejecutados en este entorno: `node_modules` está ausente y instalar dependencias requiere autorización. |
+| Lint y build | Verificados el 2026-11-28 con dependencias instaladas: `npm run lint` sin errores y `npm run build` correcto con 39 rutas. |
 | Entrega | Sin push, pull request ni merge; la rama de trabajo es `feat/port-rassa-domain`. |
 
 ## Puesta en marcha
@@ -149,7 +149,7 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 ## Pendiente de verificación
 
 - [ ] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
-- [ ] Ejecutar `npm run lint` y `npm run build` con las dependencias instaladas.
+- [x] Ejecutar `npm run lint` y `npm run build` con las dependencias instaladas.
 - [ ] Probar la instalación de la PWA y el reenvío offline en un navegador.
 
 ---
