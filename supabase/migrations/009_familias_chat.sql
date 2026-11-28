@@ -509,6 +509,9 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.familia_usuario_activa(INT, INT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.usuario_activo(INT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sincronizar_roles_chat_familia(INT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.crear_familia(TEXT, TEXT, INT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.actualizar_familia(INT, TEXT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.cambiar_jefe_familia(INT, INT) FROM PUBLIC, anon;
@@ -525,6 +528,9 @@ REVOKE ALL ON FUNCTION public.renombrar_conversacion(INT, TEXT) FROM PUBLIC, ano
 REVOKE ALL ON FUNCTION public.agregar_integrante_conversacion(INT, INT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.remover_integrante_conversacion(INT, INT) FROM PUBLIC, anon;
 
+GRANT EXECUTE ON FUNCTION public.familia_usuario_activa(INT, INT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.usuario_activo(INT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sincronizar_roles_chat_familia(INT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.crear_familia(TEXT, TEXT, INT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.actualizar_familia(INT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cambiar_jefe_familia(INT, INT) TO authenticated;
