@@ -21,6 +21,7 @@ export async function getServerClient(): Promise<RassaClient> {
             try {
               cookieStore.set(key, value, {
                 httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
                 sameSite: "lax",
                 path: "/",
               });

@@ -1,8 +1,9 @@
-import { getServerClient } from "@/lib/supabase-server";
+import { getAdminClient, getServerClient } from "@/lib/supabase-server";
+import type { RassaClient } from "@/lib/supabase";
 
 /** Perfil del usuario autenticado, vinculado por auth_user_id. */
-export async function getCurrentProfile() {
-  const supabase = await getServerClient();
+export async function getCurrentProfile(client?: RassaClient) {
+  const supabase = client ?? (await getServerClient());
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -19,8 +20,11 @@ export async function getCurrentProfile() {
 }
 
 /** Roles activos del perfil. Consultas separadas para no depender de joins anidados. */
-export async function getCurrentRoles(idUsuario: number): Promise<string[]> {
-  const supabase = await getServerClient();
+export async function getCurrentRoles(
+  idUsuario: number,
+  client?: RassaClient,
+): Promise<string[]> {
+  const supabase = client ?? (await getServerClient());
   const [{ data: assignments }, { data: catalog }] = await Promise.all([
     supabase
       .from("usuario_roles")
@@ -34,6 +38,25 @@ export async function getCurrentRoles(idUsuario: number): Promise<string[]> {
   return (catalog ?? [])
     .filter((role) => activeRoles.has(role.id_rol))
     .map((role) => role.nombre_rol);
+}
+
+/** Catálogo público de localidades; se lee con service_role porque RLS lo reserva a autenticados. */
+export async function getLocalities(): Promise<
+  { id: number; name: string; municipality: string }[]
+> {
+  const admin = getAdminClient();
+  const [{ data: localities }, { data: municipalities }] = await Promise.all([
+    admin.from("localidad").select("id_localidad, nombre, fk_municipio"),
+    admin.from("municipio").select("id_municipio, nombre"),
+  ]);
+  const names = new Map<number, string>(
+    (municipalities ?? []).map((item) => [item.id_municipio, item.nombre] as const),
+  );
+  return (localities ?? []).map((locality) => ({
+    id: locality.id_localidad,
+    name: locality.nombre,
+    municipality: names.get(locality.fk_municipio) ?? "",
+  }));
 }
 
 /** Publicación vigente con sus productos activos. */

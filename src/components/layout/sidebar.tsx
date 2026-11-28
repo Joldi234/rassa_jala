@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: Home },
-  { name: "Publicaciones", href: "/dashboard/productos", icon: ShoppingCart },
+  { name: "Publicaciones", href: "/agricultor/publicar", icon: ShoppingCart },
   { name: "Productos", href: "/dashboard/productos", icon: ClipboardList },
   { name: "Pedidos", href: "/dashboard/pedidos", icon: ShoppingCart },
   { name: "Recolecciones", href: "/dashboard/recoleccion", icon: Truck },

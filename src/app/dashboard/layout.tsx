@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
+import { requirePanelUser } from "@/lib/auth/roles";
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export default async function DashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  await requirePanelUser();
+
   return (
     <div className="flex h-screen bg-background text-foreground">
       <Sidebar />
