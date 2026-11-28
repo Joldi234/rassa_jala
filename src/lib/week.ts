@@ -58,6 +58,33 @@ export function currentWeekRange(now: Date = new Date()) {
   };
 }
 
+/** Lunes y domingo de una semana ISO; devuelve null si la semana no existe en ese año. */
+export function isoWeekRange(
+  year: number,
+  week: number,
+): { start: string; end: string } | null {
+  if (
+    !Number.isInteger(year) ||
+    year < 2000 ||
+    year > 2100 ||
+    !Number.isInteger(week) ||
+    week < 1 ||
+    week > 53
+  ) {
+    return null;
+  }
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const isoDay = jan4.getUTCDay() || 7;
+  const monday = new Date(jan4.getTime() + (1 - isoDay + (week - 1) * 7) * DAY_IN_MS);
+  const start = monday.toISOString().slice(0, 10);
+  const check = isoWeekAndYear(start);
+  if (check.year !== year || check.week !== week) return null;
+  const end = new Date(monday.getTime() + 6 * DAY_IN_MS)
+    .toISOString()
+    .slice(0, 10);
+  return { start, end };
+}
+
 /** Siempre el lunes siguiente; si hoy es lunes, el de la semana entrante. */
 export function nextMonday(now: Date = new Date()) {
   const today = isoDateInMexico(now);

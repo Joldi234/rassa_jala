@@ -171,7 +171,7 @@ type DetallePedidoRow = {
 
 type PagoRow = {
   id_pago: number;
-  fk_pedido: number;
+  fk_pedido: number | null;
   fk_tipo: number;
   monto: number;
   referencia: string | null;
@@ -192,6 +192,8 @@ type MermaRow = {
 
 type CorteRow = {
   id_corte: number;
+  fk_vendedor: number | null;
+  fecha: string;
   monto_real: number;
   monto_teorico: number;
   diferencia: number;
@@ -297,10 +299,18 @@ type LiquidacionRow = {
   periodo_fin: string;
   monto_ventas: number;
   comision: number;
+  tasa_comision: number;
   monto_liquidar: number;
   fk_pago_liquidacion: number | null;
   estado: "pendiente" | "pagada" | "parcial";
   creado_en: string;
+};
+
+type LiquidacionVentaRow = {
+  id_liquidacion_venta: number;
+  fk_liquidacion: number;
+  fk_pedido: number;
+  monto_aportado: number;
 };
 
 type Rows = {
@@ -337,6 +347,7 @@ type Rows = {
   historial_estado_pedido: HistorialEstadoPedidoRow;
   recibo: ReciboRow;
   liquidacion: LiquidacionRow;
+  liquidacion_venta: LiquidacionVentaRow;
 };
 
 /** Columnas con DEFAULT, nullable o generadas: omitibles en INSERT. */
@@ -371,9 +382,15 @@ type OptionalColumns = {
     | "total"
     | "creado_en";
   detalle_pedido: "id_detalle" | "importe" | "creado_en";
-  pago: "id_pago" | "referencia" | "creado_en";
+  pago: "id_pago" | "fk_pedido" | "referencia" | "creado_en";
   merma: "id_merma" | "comentarios" | "creado_en" | "estado";
-  corte: "id_corte" | "diferencia" | "estado" | "creado_en";
+  corte:
+    | "id_corte"
+    | "fk_vendedor"
+    | "fecha"
+    | "diferencia"
+    | "estado"
+    | "creado_en";
   logs: "id_log" | "creado_en" | "estado";
   conversacion: "id_conversacion" | "nombre" | "creado_en" | "estado";
   integrantes: "id_miembro" | "creado_en" | "estado";
@@ -395,10 +412,12 @@ type OptionalColumns = {
   recibo: "id_recibo" | "creado_en";
   liquidacion:
     | "id_liquidacion"
+    | "tasa_comision"
     | "monto_liquidar"
     | "fk_pago_liquidacion"
     | "estado"
     | "creado_en";
+  liquidacion_venta: "id_liquidacion_venta";
 } satisfies { [K in keyof Rows]: keyof Rows[K] };
 
 type TableDefinition<Row, Optional extends keyof Row> = {
@@ -436,6 +455,35 @@ type PaymentResult = {
   referencia: string | null;
   creado_en: string;
   reutilizado: boolean;
+};
+
+type SettlementResult = {
+  id_liquidacion: number;
+  periodo_inicio: string;
+  periodo_fin: string;
+  monto_ventas: number;
+  comision: number;
+  monto_liquidar: number;
+  pedidos: number;
+};
+
+type SettlementPaymentResult = {
+  id_pago: number;
+  folio: string;
+  pedido: number | null;
+  monto: number;
+  referencia: string | null;
+  creado_en: string;
+  reutilizado: boolean;
+};
+
+type CashCutResult = {
+  id_corte: number;
+  fecha: string;
+  monto_real: number;
+  monto_teorico: number;
+  diferencia: number;
+  estado: string;
 };
 
 export type Database = {
@@ -482,6 +530,23 @@ export type Database = {
           p_referencia: string;
         };
         Returns: PaymentResult;
+      };
+      calcular_liquidacion: {
+        Args: { p_agricultor: number; p_anio: number; p_semana: number };
+        Returns: SettlementResult;
+      };
+      marcar_liquidacion_pagada: {
+        Args: { p_liquidacion: number; p_tipo: number; p_referencia: string };
+        Returns: SettlementPaymentResult;
+      };
+      calcular_corte_teorico: {
+        Args: { p_vendedor: number; p_fecha: string };
+        Returns: number;
+      };
+      corte_teorico: { Args: { p_fecha: string }; Returns: number };
+      registrar_corte: {
+        Args: { p_monto_real: number; p_fecha: string };
+        Returns: CashCutResult;
       };
     };
     Enums: Record<string, never>;

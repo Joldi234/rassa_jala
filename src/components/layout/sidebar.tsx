@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ShoppingCart, ClipboardList, Truck, DollarSign, Users, List, Settings } from "lucide-react";
+import { Home, ShoppingCart, ClipboardList, Truck, DollarSign, Wallet, Users, List, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -12,6 +12,7 @@ const navigation = [
   { name: "Pedidos", href: "/dashboard/pedidos", icon: ShoppingCart },
   { name: "Recolecciones", href: "/dashboard/recoleccion", icon: Truck },
   { name: "Liquidaciones", href: "/dashboard/liquidaciones", icon: DollarSign },
+  { name: "Corte de caja", href: "/dashboard/cortes", icon: Wallet },
   { name: "Usuarios", href: "/dashboard/usuarios", icon: Users },
   { name: "Familias", href: "/dashboard/familias", icon: Users },
   { name: "Reportes", href: "/dashboard/reportes", icon: List },
