@@ -134,6 +134,7 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 | Offline | Cola de mensajes en IndexedDB con clave idempotente y respaldo `/offline`. |
 | Pruebas | `npm test`: 8/8 pruebas de reglas puras en verde. |
 | Lint y build | Verificados el 2026-11-28 con dependencias instaladas: `npm run lint` sin errores y `npm run build` correcto con 39 rutas. |
+| Revisión nativa | Slice `1099e6f..4c9703e` aprobado el 2026-11-28 con autoridad quemada (`review-86a3ec11b39eea02`), tres lentes admitidos y hallazgos informativos como trabajo posterior. |
 | Entrega | Sin push, pull request ni merge; la rama de trabajo es `feat/port-rassa-domain`. |
 
 ## Puesta en marcha
@@ -150,6 +151,7 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 
 - [ ] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
 - [x] Ejecutar `npm run lint` y `npm run build` con las dependencias instaladas.
+- [x] Revisar el slice final con la revisión nativa de Gentle AI.
 - [ ] Probar la instalación de la PWA y el reenvío offline en un navegador.
 
 ---
