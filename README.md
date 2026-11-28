@@ -29,34 +29,32 @@ incrementales documentadas.
 
 ## Tipos de usuarios y sus funciones
 
-Los roles se derivan del esquema existente (tabla `roles` y relaciones asociadas). La
-definición final de permisos deberá validarse contra el esquema antes de implementarse.
+Los roles se derivan de la tabla `roles` existente. La autorización se aplica en el servidor
+y se refuerza con RLS; las decisiones están en `docs/adr/`.
 
-| Tipo de usuario | Funciones previstas |
+| Tipo de usuario | Funciones implementadas |
 | --- | --- |
-| **Administrador** | Gestiona catálogos (categorías, unidades, municipios, localidades), usuarios, roles y estados del pedido. Supervisa publicaciones, cortes y liquidaciones. |
-| **Productor / Agricultor** | Registra y mantiene sus productos, participa en la publicación semanal, consulta pedidos que le corresponden, registra recolecciones y consulta sus liquidaciones. |
-| **Vendedor** | Atiende pedidos, da seguimiento a su estado, coordina la entrega y funge como enlace con los clientes. |
-| **Cliente** | Consulta la publicación semanal, realiza pedidos dentro de los límites que le correspondan, registra pagos y consulta su historial. Puede formar parte de una familia o grupo con límites compartidos. |
-| **Usuario de familia / grupo** | Integrante de una familia o grupo con límites de compra asociados, según las tablas `familia`, `familia_usuario` y `limite_cliente`. |
+| **Administrador** | Catálogos, usuarios, roles, publicaciones, familias, cortes, liquidaciones, mermas y supervisión de pedidos. |
+| **Productor / Agricultor** | Productos semanales, pedidos propios, recolecciones, mermas y liquidaciones. |
+| **Vendedor** | Atención de pedidos, pagos, recolecciones, mermas y seguimiento de entregas. |
+| **Cliente** | Publicación semanal, pedidos dentro de su límite de crédito, pagos, recibos y chat. |
+| **Integrante de familia** | Grupos con jefe y miembros; el límite de crédito se valida en el RPC atómico de pedidos, no en la interfaz. |
 
-> Los permisos concretos por rol se documentarán como decisiones de arquitectura antes de
-> implementar la autorización.
-
-## Tecnologías previstas
+## Tecnologías en uso
 
 | Capa | Tecnología |
 | --- | --- |
-| Framework | Next.js (App Router) |
-| Lenguaje | TypeScript |
-| Estilos | Tailwind CSS |
+| Framework | Next.js 16 (App Router, Server Components y Server Actions) |
+| Lenguaje | TypeScript en modo estricto |
+| Estilos | Tailwind CSS 4 |
 | Componentes | shadcn/ui |
-| Base de datos | PostgreSQL en Supabase |
+| Base de datos | PostgreSQL en Supabase, con migraciones ordenadas |
 | Autenticación | Supabase Auth |
 | Almacenamiento de archivos | Supabase Storage |
-| Seguridad de datos | Row Level Security (RLS) |
-| Persistencia offline | IndexedDB |
-| Distribución | PWA (escritorio y móvil) |
+| Seguridad de datos | Row Level Security (RLS) y RPC `SECURITY DEFINER` |
+| Persistencia offline | IndexedDB para la cola de mensajes |
+| Distribución | PWA sin dependencias adicionales (manifiesto y service worker propios) |
+| Pruebas | `node:test` sobre reglas puras, sin frameworks externos |
 
 ## Arquitectura general
 
@@ -92,84 +90,67 @@ Principios:
 - **Offline tolerante:** las operaciones se encolan localmente y se sincronizan al recuperar
   la conexión.
 
-## Estructura inicial del repositorio
-
-Estado actual:
+## Estructura del repositorio
 
 ```
 rassa_jala/
-├── .git/
-├── db/
-│   └── archive/
-│       └── rassa_jala.sql   # SQL original (solo lectura, no modificar)
-├── public/
+├── db/archive/rassa_jala.sql   # SQL original, solo lectura
+├── docs/adr/                   # Decisiones de arquitectura 002 a 009
+├── odd/tasks/                  # Seguimiento de la portación del dominio
+├── public/                     # Manifiesto, iconos y service worker
 ├── src/
-│   └── app/
-│       ├── favicon.ico
-│       ├── globals.css
-│       ├── layout.tsx
-│       └── page.tsx
-├── .gitignore
+│   ├── app/
+│   │   ├── (auth)/             # Ingreso y alta de usuarios
+│   │   ├── agricultor/         # Vista del productor
+│   │   ├── dashboard/          # Panel de administración y ventas
+│   │   ├── market/             # Pedidos, recibos y chat del cliente
+│   │   ├── offline/            # Respaldo sin conexión
+│   │   └── layout.tsx
+│   ├── components/             # UI compartida, navegación y formularios
+│   └── lib/                    # Clientes Supabase, reglas, datos y acciones
+├── supabase/migrations/        # Migraciones 000 a 009
+├── tests/rules.test.mjs        # Pruebas de reglas puras con node:test
 ├── AGENTS.md
-├── eslint.config.mjs
-├── next-env.d.ts
+├── README.md
 ├── next.config.ts
 ├── package.json
-├── package-lock.json
-├── README.md
 └── tsconfig.json
 ```
 
-Estructura prevista (carpetas aún no creadas):
+Cada módulo sigue la misma separación: `rules.ts` (validación pura), `data.ts` (lectura del
+servidor), `actions.ts` (Server Actions) y la interfaz en `src/app`.
 
-```
-rassa_jala/
-├── src/
-│   ├── app/                  # Rutas y layouts del App Router
-│   ├── components/           # Componentes reutilizables (UI y dominio)
-│   ├── lib/                  # Utilidades, clientes de Supabase, validaciones
-│   └── types/                # Tipos TypeScript del dominio
-├── supabase/
-│   └── migrations/           # Migraciones incrementales
-└── docs/                     # Decisiones de arquitectura y documentación
-```
+## Estado actual
 
-## Estado actual del desarrollo
+La portación del dominio está implementada sobre el esquema existente. Falta aplicar las
+migraciones a una instancia de Supabase autorizada y verificar la PWA en navegador.
 
-- Repositorio creado y conectado a `origin` (`Joldi234/rassa_jala`).
-- **Sin commits todavía**.
-- Documentación base creada: `README.md`, `AGENTS.md`, `.gitignore`.
-- Copia del esquema PostgreSQL en `db/archive/rassa_jala.sql` (idéntica al original,
-  SHA-256 `EC07D89B…12AC13`, 1,118 líneas, 50,390 bytes).
-- **Next.js inicializado** (App Router, TypeScript, Tailwind CSS, ESLint, `src/`,
-  alias `@/*`, gestor npm).
-- Compilación de producción (`npm run build`) correcta.
-- Supabase no está configurado; no existen migraciones.
+| Área | Estado |
+| --- | --- |
+| SQL original | Intacto en `db/archive/rassa_jala.sql`. |
+| Migraciones | `000` a `009`, documentadas con ADR. La `009` agrega familias y chat; no se ha aplicado a una instancia remota. |
+| Autenticación y RLS | Sesión vinculada a `usuario`, políticas por rol y RPC con guardas. |
+| Módulos | Publicación semanal, pedidos, pagos y recibos, mermas, recolecciones, cortes, liquidaciones, familias y chat. |
+| Offline | Cola de mensajes en IndexedDB con clave idempotente y respaldo `/offline`. |
+| Pruebas | `npm test`: 8/8 pruebas de reglas puras en verde. |
+| Lint y build | No ejecutados en este entorno: `node_modules` está ausente y instalar dependencias requiere autorización. |
+| Entrega | Sin push, pull request ni merge; la rama de trabajo es `feat/port-rassa-domain`. |
 
-## Próximas fases de implementación
+## Puesta en marcha
 
-1. **Fase 0 — Base documental y control de versiones**
-   - Conservar el SQL original en `db/` sin modificarlo.
-   - Primer commit y configuración de credenciales de Git.
-2. **Fase 1 — Andamiaje de la aplicación**
-   - Inicializar Next.js (App Router, TypeScript, Tailwind) y shadcn/ui.
-   - Definir estructura de carpetas, convenciones y linting.
-3. **Fase 2 — Base de datos en Supabase**
-   - Importar el esquema existente sin rediseñarlo.
-   - Auditar compatibilidad (usuarios, claves, secuencias, extensiones).
-   - Documentar cada ajuste como migración incremental.
-4. **Fase 3 — Autenticación y seguridad**
-   - Integrar Supabase Auth y vincular usuarios con la tabla `usuario`.
-   - Diseñar y aplicar políticas RLS por rol.
-5. **Fase 4 — Módulos de negocio**
-   - Catálogos, productos y publicación semanal.
-   - Pedidos, pagos, mermas, recolección, cortes y liquidaciones.
-   - Mensajería y documentos.
-6. **Fase 5 — Offline y PWA**
-   - Persistencia en IndexedDB, cola de sincronización y resolución de conflictos.
-   - Manifiesto, service worker e instalación en escritorio y móvil.
-7. **Fase 6 — Calidad y despliegue**
-   - Pruebas, accesibilidad, rendimiento y despliegue.
+1. Crear `.env.local` con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_APP_URL`. La clave de servicio sólo se usa en
+   el servidor y no debe versionarse.
+2. Instalar dependencias con `npm install` y ejecutar `npm test`, `npm run lint` y
+   `npm run build`.
+3. Aplicar `supabase/migrations/000` a `009` en orden, en la instancia autorizada.
+4. Iniciar con `npm run dev` y comprobar los flujos de pedido, pago y chat.
+
+## Pendiente de verificación
+
+- [ ] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
+- [ ] Ejecutar `npm run lint` y `npm run build` con las dependencias instaladas.
+- [ ] Probar la instalación de la PWA y el reenvío offline en un navegador.
 
 ---
 
