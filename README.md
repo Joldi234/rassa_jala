@@ -165,7 +165,7 @@ seguimientos informativos de esa revisión ya están cerrados. No hay push, pull
 4. Con una instancia de Supabase autorizada, aplica `supabase/migrations/000` a `009` en
    orden. No edites `db/archive/rassa_jala.sql`: es de solo lectura. Todo cambio posterior
    debe ser una migración nueva.
-5. Verifica en la base real: RLS activo en las 33 tablas, políticas por rol, los RPC de
+5. Verifica en la base real: RLS activo en las 35 tablas, políticas por rol, los RPC de
    pedidos, pagos, recolecciones, liquidaciones, familias y chat, y que los helpers
    `familia_usuario_activa`, `usuario_activo` y `sincronizar_roles_chat_familia` no sean
    ejecutables por `anon`. Prueba registro, inicio de sesión y un flujo completo de pedido,
@@ -187,7 +187,7 @@ seguimientos informativos de esa revisión ya están cerrados. No hay push, pull
 
 - [x] Ejecutar `npm run lint` y `npm run build` con las dependencias instaladas.
 - [x] Revisar el slice final con la revisión nativa de Gentle AI.
-- [ ] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
+- [x] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
 - [ ] Probar la instalación de la PWA y el reenvío offline en un navegador.
 - [x] Cerrar los seguimientos informativos listados en el paso 7.
 
