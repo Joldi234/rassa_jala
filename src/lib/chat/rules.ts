@@ -42,3 +42,20 @@ export function validarParticipantes(ids: readonly number[]): ParticipantsValida
 export function puedeEditarMensaje(autor: number, emisor: number): boolean {
   return autor === emisor;
 }
+
+type MensajeOrdenable = { creado_en: string; id_mensaje: number };
+
+/** La consulta pide los más recientes; la vista los necesita en orden cronológico. */
+export function ordenarMensajesAscendente<T extends MensajeOrdenable>(
+  mensajes: readonly T[],
+): T[] {
+  return [...mensajes].sort(
+    (a, b) => a.creado_en.localeCompare(b.creado_en) || a.id_mensaje - b.id_mensaje,
+  );
+}
+
+/** Un reintento de la cola offline no debe duplicar un mensaje ya entregado. */
+export function esErrorDuplicado(error: unknown): boolean {
+  const texto = error instanceof Error ? error.message : String(error);
+  return /duplicate key|23505|clave_cliente|ya fue enviado/i.test(texto);
+}

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { enviarMensaje } from "@/lib/chat/actions";
-import { encolarMensaje, sincronizarPendientes } from "@/lib/chat/offline-queue";
+import { encolarMensaje } from "@/lib/chat/offline-queue";
 import { validarContenidoMensaje } from "@/lib/chat/rules";
 
 export function MensajeForm({ conversacion }: { conversacion: number }) {
@@ -12,38 +12,6 @@ export function MensajeForm({ conversacion }: { conversacion: number }) {
   const [contenido, setContenido] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-
-  useEffect(() => {
-    let activo = true;
-    async function reproducir() {
-      try {
-        const resultado = await sincronizarPendientes(async (pendiente) => {
-          const enviado = await enviarMensaje(
-            pendiente.conversacion,
-            pendiente.contenido,
-            pendiente.clave,
-          );
-          if (!enviado.ok) throw new Error(enviado.error);
-        });
-        if (!activo || resultado.entregados === 0) return;
-        setAviso(
-          `Se enviaron ${resultado.entregados} mensaje(s) pendiente(s). Quedan ${resultado.pendientes} por enviar.`,
-        );
-        router.refresh();
-      } catch {
-        if (activo) {
-          setAviso("No se pudieron sincronizar los mensajes guardados. Se intentará de nuevo.");
-        }
-      }
-    }
-
-    void reproducir();
-    window.addEventListener("online", reproducir);
-    return () => {
-      activo = false;
-      window.removeEventListener("online", reproducir);
-    };
-  }, [router]);
 
   async function manejarEnvio(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +33,9 @@ export function MensajeForm({ conversacion }: { conversacion: number }) {
       }
       const resultado = await enviarMensaje(conversacion, validado.contenido, clave);
       if (!resultado.ok) {
-        setAviso(resultado.error);
+        await encolarMensaje(conversacion, validado.contenido, clave);
+        setContenido("");
+        setAviso("No se pudo enviar el mensaje. Quedó guardado para reintentarlo.");
         return;
       }
       setContenido("");

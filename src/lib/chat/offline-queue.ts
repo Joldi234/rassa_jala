@@ -1,5 +1,7 @@
 "use client";
 
+import { esErrorDuplicado } from "@/lib/chat/rules";
+
 const DB_NAME = "rassa-chat";
 const STORE = "mensajes-pendientes";
 
@@ -86,24 +88,29 @@ export async function eliminarPendiente(clave: string): Promise<void> {
   });
 }
 
-function esDuplicado(error: unknown): boolean {
-  const texto = error instanceof Error ? error.message : String(error);
-  return /duplicate key|23505|clave_cliente|ya fue enviado/i.test(texto);
-}
+export type SyncResult = {
+  entregados: number;
+  pendientes: number;
+  fallidos: number;
+};
 
 export async function sincronizarPendientes(
   enviar: (pendiente: PendingMessage) => Promise<void>,
-): Promise<{ entregados: number; pendientes: number }> {
+): Promise<SyncResult> {
   const pendientes = await listarPendientes();
   let entregados = 0;
+  let fallidos = 0;
   for (const pendiente of pendientes) {
     try {
       await enviar(pendiente);
     } catch (error) {
-      if (!esDuplicado(error)) continue;
+      if (!esErrorDuplicado(error)) {
+        fallidos += 1;
+        continue;
+      }
     }
     await eliminarPendiente(pendiente.clave);
     entregados += 1;
   }
-  return { entregados, pendientes: pendientes.length - entregados };
+  return { entregados, pendientes: pendientes.length - entregados, fallidos };
 }

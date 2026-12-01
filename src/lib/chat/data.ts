@@ -1,5 +1,6 @@
 import { requireMarketUser } from "@/lib/auth/roles";
 import { getServerClient } from "@/lib/supabase-server";
+import { ordenarMensajesAscendente } from "@/lib/chat/rules";
 import { listActiveUsers } from "@/lib/usuarios/data";
 
 const LIMIT = 200;
@@ -180,8 +181,8 @@ export async function getConversacionDetalle(id: number): Promise<ConversationDe
         .select("*")
         .eq("fk_conversacion", id)
         .eq("estado", true)
-        .order("creado_en", { ascending: true })
-        .order("id_mensaje", { ascending: true })
+        .order("creado_en", { ascending: false })
+        .order("id_mensaje", { ascending: false })
         // shortcut: el detalle muestra los últimos 1000 mensajes; paginar si crece.
         .limit(LIMIT * 5),
     ]);
@@ -221,7 +222,7 @@ export async function getConversacionDetalle(id: number): Promise<ConversationDe
       nombre: nombres.get(miembro.fk_usuario) ?? `#${miembro.fk_usuario}`,
       rol: miembro.rol,
     })),
-    mensajes: (mensajes ?? []).map((mensaje) => ({
+    mensajes: ordenarMensajesAscendente(mensajes ?? []).map((mensaje) => ({
       id: mensaje.id_mensaje,
       autorId: mensaje.fk_emisor,
       autor: nombres.get(mensaje.fk_emisor) ?? `#${mensaje.fk_emisor}`,

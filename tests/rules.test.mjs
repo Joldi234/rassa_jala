@@ -119,6 +119,43 @@ test("el límite de crédito sigue validándose en la base de datos", () => {
   assert.doesNotMatch(reglas, /limite|crédito|credito/i);
 });
 
+test("los mensajes y grupos de chat se validan antes de guardarse", () => {
+  assert.deepEqual(chat.validarContenidoMensaje("  hola  "), {
+    ok: true,
+    contenido: "hola",
+  });
+  assert.equal(chat.validarContenidoMensaje("   ").ok, false);
+  assert.equal(chat.validarContenidoMensaje("x".repeat(2000)).ok, true);
+  assert.equal(chat.validarContenidoMensaje("x".repeat(2001)).ok, false);
+  assert.deepEqual(chat.validarNombreConversacion("  Grupo  "), {
+    ok: true,
+    nombre: "Grupo",
+  });
+  assert.equal(chat.validarNombreConversacion("ab").ok, false);
+  assert.equal(chat.validarNombreConversacion("x".repeat(101)).ok, false);
+  assert.deepEqual(chat.validarParticipantes([1, 2, 2]), { ok: true, ids: [1, 2] });
+  assert.equal(chat.validarParticipantes([1]).ok, false);
+  assert.equal(chat.validarParticipantes([1, 0]).ok, false);
+  assert.equal(chat.validarParticipantes([1, 1.5]).ok, false);
+});
+
+test("la cola offline reconoce duplicados y ordena los mensajes para mostrarlos", () => {
+  assert.equal(chat.esErrorDuplicado(new Error("duplicate key value violates unique")), true);
+  assert.equal(chat.esErrorDuplicado("23505"), true);
+  assert.equal(chat.esErrorDuplicado(new Error("El mensaje ya fue enviado.")), true);
+  assert.equal(chat.esErrorDuplicado(new Error("Sin conexión")), false);
+
+  const recientes = [
+    { id_mensaje: 3, creado_en: "2026-11-10T10:00:00Z" },
+    { id_mensaje: 1, creado_en: "2026-11-10T10:00:00Z" },
+    { id_mensaje: 2, creado_en: "2026-11-09T10:00:00Z" },
+  ];
+  assert.deepEqual(
+    chat.ordenarMensajesAscendente(recientes).map((mensaje) => mensaje.id_mensaje),
+    [2, 1, 3],
+  );
+});
+
 test("las mermas exigen cantidad positiva y motivo, y el periodo conserva el año", () => {
   assert.equal(mermas.canManageWastes(["Vendedor"]), true);
   assert.equal(mermas.canManageWastes(["Cliente"]), false);
