@@ -150,14 +150,14 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 ## Cómo continuar en otra computadora
 
 Punto de partida: rama `feat/port-rassa-domain`, con T1–T11 cerrados, build y lint verificados,
-pruebas en verde y la revisión nativa del slice final aprobada con autoridad quemada. No hay
-push, pull request ni merge.
+pruebas en verde y la revisión nativa del slice final aprobada con autoridad quemada. Los
+seguimientos informativos de esa revisión ya están cerrados. No hay push, pull request ni merge.
 
 1. Lleva el repositorio a la otra máquina con esta rama y confirma que
    `git log -1 --oneline` muestra el commit de entrega. Si la rama no está en el remoto,
    copia el directorio de trabajo o exporta el parche; no hagas push sin autorización.
 2. Instala dependencias con `npm install` (en Windows, `npm.cmd install --no-audit --no-fund`)
-   y comprueba que `npm test` dé 8/8, `npm run lint` no reporte errores y
+   y comprueba que `npm test` dé 10/10, `npm run lint` no reporte errores y
    `npm run build` termine con 39 rutas. En Windows usa `npm.cmd` para los tres comandos.
 3. Crea `.env.local` con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_APP_URL`. La clave de servicio sólo se usa en
@@ -173,19 +173,13 @@ push, pull request ni merge.
 6. Prueba la PWA en navegador: `npm run dev`, instalar la aplicación, enviar un mensaje con
    la red cortada, reconectar y confirmar que se reenvía una sola vez; revisar `/offline`,
    el registro del service worker y la consola sin errores.
-7. Seguimientos informativos de la revisión ya aprobada. No reabren esa revisión; hazlos en
-   commits separados y vuelve a evaluar el riesgo de cada cambio nuevo:
-   - `src/lib/chat/data.ts:183-186`: el límite ascendente de 1000 conserva los mensajes más
-     antiguos. Consultar en orden descendente y revertir al renderizar; añadir prueba.
-   - `tests/rules.test.mjs`: añadir pruebas de los validadores puros de
-     `src/lib/chat/rules.ts` y de duplicados/reintentos de la cola offline.
-   - `src/components/chat/mensaje-form.tsx`: mover el reenvío a un manejador de aplicación,
-     limitar reintentos con retroceso y encolar también cuando la acción devuelve
-     `result.ok === false`.
-   - `public/sw.js`: dar respuesta de respaldo cuando un asset no está en caché y hay fallo
-     de red.
-   - `src/components/pwa-register.tsx`: señalar el error cuando falla el registro del
-     service worker o la siembra de caché de `/offline`.
+7. Los seguimientos informativos de la revisión ya aprobada quedaron cerrados en `a60204b` y
+   `98c8d1a`: el detalle de chat consulta los mensajes más recientes y los ordena de forma
+   cronológica; hay pruebas de los validadores de chat, duplicados y orden; el reenvío offline
+   vive en el layout de `market`, con reintentos acotados y retroceso, y el formulario encola
+   también cuando la acción devuelve `ok === false`; el service worker responde sin red ante
+   un asset no cacheado; y el registro de la PWA reporta fallos de service worker o de la
+   siembra de `/offline`. Si se vuelve a tocar ese código, hay que reevaluar el riesgo.
 8. Cada commit lleva título convencional y cuerpo descriptivo en español. Push, pull request
    y merge siguen siendo decisiones humanas.
 
@@ -195,7 +189,7 @@ push, pull request ni merge.
 - [x] Revisar el slice final con la revisión nativa de Gentle AI.
 - [ ] Aplicar las migraciones y comprobar RLS y RPC contra una base real.
 - [ ] Probar la instalación de la PWA y el reenvío offline en un navegador.
-- [ ] Cerrar los seguimientos informativos listados en el paso 7.
+- [x] Cerrar los seguimientos informativos listados en el paso 7.
 
 ---
 
