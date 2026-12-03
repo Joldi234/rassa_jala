@@ -103,12 +103,13 @@ rassa_jala/
 │   │   ├── (auth)/             # Ingreso y alta de usuarios
 │   │   ├── agricultor/         # Vista del productor
 │   │   ├── dashboard/          # Panel de administración y ventas
-│   │   ├── market/             # Pedidos, recibos y chat del cliente
+│   │   ├── market/             # Carrito, pedidos, recibos y chat del cliente
 │   │   ├── offline/            # Respaldo sin conexión
 │   │   └── layout.tsx
 │   ├── components/             # UI compartida, navegación y formularios
 │   └── lib/                    # Clientes Supabase, reglas, datos y acciones
 ├── supabase/migrations/        # Migraciones 000 a 009
+├── supabase/seed-demo.mjs      # Datos demo idempotentes (solo desarrollo)
 ├── tests/rules.test.mjs        # Pruebas de reglas puras con node:test
 ├── AGENTS.md
 ├── README.md
@@ -130,10 +131,11 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 | SQL original | Intacto en `db/archive/rassa_jala.sql`. |
 | Migraciones | `000` a `009`, documentadas con ADR. La `009` agrega familias y chat; no se ha aplicado a una instancia remota. |
 | Autenticación y RLS | Sesión vinculada a `usuario`, políticas por rol y RPC con guardas. |
-| Módulos | Publicación semanal, pedidos, pagos y recibos, mermas, recolecciones, cortes, liquidaciones, familias y chat. |
+| Módulos | Publicación semanal, carrito y pedidos multi-producto, pagos y recibos, mermas, recolecciones, cortes, liquidaciones, familias y chat. |
+| Datos demo | `supabase/seed-demo.mjs` siembra publicación semanal, productos y chat de forma idempotente para desarrollo. |
 | Offline | Cola de mensajes en IndexedDB con clave idempotente y respaldo `/offline`. |
-| Pruebas | `npm test`: 8/8 pruebas de reglas puras en verde. |
-| Lint y build | Verificados el 2026-11-28 con dependencias instaladas: `npm run lint` sin errores y `npm run build` correcto con 39 rutas. |
+| Pruebas | `npm test`: 12/12 pruebas de reglas puras en verde. |
+| Lint y build | Verificados el 2026-12-03: `npm run lint` sin errores y `npm run build` correcto con 40 rutas. |
 | Revisión nativa | Slice `1099e6f..4c9703e` aprobado el 2026-11-28 con autoridad quemada (`review-86a3ec11b39eea02`), tres lentes admitidos y hallazgos informativos como trabajo posterior. |
 | Entrega | Sin push, pull request ni merge; la rama de trabajo es `feat/port-rassa-domain`. |
 
@@ -145,7 +147,10 @@ migraciones a una instancia de Supabase autorizada y verificar la PWA en navegad
 2. Instalar dependencias con `npm install` y ejecutar `npm test`, `npm run lint` y
    `npm run build`.
 3. Aplicar `supabase/migrations/000` a `009` en orden, en la instancia autorizada.
-4. Iniciar con `npm run dev` y comprobar los flujos de pedido, pago y chat.
+4. Opcional para desarrollo: sembrar datos demo con `node supabase/seed-demo.mjs`. El script es
+   idempotente, usa `SUPABASE_SERVICE_ROLE_KEY` y crea la publicación de la semana en curso con
+   productos y una conversación grupal de ejemplo. No se ejecuta en producción.
+5. Iniciar con `npm run dev` y comprobar los flujos de pedido, pago y chat.
 
 ## Cómo continuar en otra computadora
 
@@ -157,8 +162,8 @@ seguimientos informativos de esa revisión ya están cerrados. No hay push, pull
    `git log -1 --oneline` muestra el commit de entrega. Si la rama no está en el remoto,
    copia el directorio de trabajo o exporta el parche; no hagas push sin autorización.
 2. Instala dependencias con `npm install` (en Windows, `npm.cmd install --no-audit --no-fund`)
-   y comprueba que `npm test` dé 10/10, `npm run lint` no reporte errores y
-   `npm run build` termine con 39 rutas. En Windows usa `npm.cmd` para los tres comandos.
+   y comprueba que `npm test` dé 12/12, `npm run lint` no reporte errores y
+   `npm run build` termine con 40 rutas. En Windows usa `npm.cmd` para los tres comandos.
 3. Crea `.env.local` con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY` y `NEXT_PUBLIC_APP_URL`. La clave de servicio sólo se usa en
    el servidor y no debe versionarse.

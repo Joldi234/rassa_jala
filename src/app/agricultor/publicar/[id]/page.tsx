@@ -21,7 +21,7 @@ import {
   type FarmerPublicationItem,
   type PublicationOption,
 } from "@/lib/publications/data";
-import { formatMexicanDate, isMondayInMexico } from "@/lib/week";
+import { formatMexicanDate } from "@/lib/week";
 
 const statusLabels = {
   borrador: "Borrador",
@@ -99,14 +99,17 @@ function itemForm(
         />
       </div>
       <div className="min-w-48 flex-1 space-y-1">
-        <Label htmlFor={`foto-${item.id}`}>URL de la foto</Label>
+        <Label htmlFor={`foto-${item.id}`}>Foto (JPG, PNG, WEBP o GIF)</Label>
+        <input type="hidden" name="foto" value={item.foto ?? ""} />
         <Input
           id={`foto-${item.id}`}
-          name="foto"
-          type="url"
-          defaultValue={item.foto ?? ""}
-          placeholder="https://..."
+          name="foto_archivo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
         />
+        {item.foto && (
+          <p className="text-xs text-muted">Ya tiene foto; sube otra para reemplazarla.</p>
+        )}
       </div>
       <Button type="submit" size="sm" variant="outline">
         Guardar
@@ -138,7 +141,7 @@ export default async function PublicationDetailPage({
   if (!publication) notFound();
 
   const options = await getPublicationOptions();
-  const editable = publication.estado === "borrador" && isMondayInMexico();
+  const editable = publication.estado === "borrador";
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4">
@@ -160,12 +163,6 @@ export default async function PublicationDetailPage({
       {error && (
         <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           {error}
-        </p>
-      )}
-
-      {publication.estado === "borrador" && !isMondayInMexico() && (
-        <p className="text-sm text-muted">
-          La edición de borradores está disponible sólo los lunes.
         </p>
       )}
 
@@ -238,8 +235,13 @@ export default async function PublicationDetailPage({
                 />
               </div>
               <div className="min-w-48 flex-1 space-y-1">
-                <Label htmlFor="new-foto">URL de la foto</Label>
-                <Input id="new-foto" name="foto" type="url" placeholder="https://..." />
+                <Label htmlFor="new-foto">Foto (JPG, PNG, WEBP o GIF)</Label>
+                <Input
+                  id="new-foto"
+                  name="foto_archivo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                />
               </div>
               <Button type="submit">Agregar</Button>
             </form>

@@ -17,7 +17,7 @@ import {
   createPublication,
 } from "@/lib/publications/actions";
 import { listFarmerPublications } from "@/lib/publications/data";
-import { formatMexicanDate, isMondayInMexico } from "@/lib/week";
+import { formatMexicanDate } from "@/lib/week";
 
 const statusLabels = {
   borrador: "Borrador",
@@ -41,7 +41,6 @@ export default async function PublicarPage({
   const { error } = await searchParams;
   const context = await requirePanelUser();
   const publications = await listFarmerPublications(context.profile.id_usuario);
-  const monday = isMondayInMexico();
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4">
@@ -50,7 +49,7 @@ export default async function PublicarPage({
         description="Prepara la publicación de la próxima semana y administra sus productos."
         action={
           <form action={createPublication}>
-            <Button type="submit" disabled={!monday}>
+            <Button type="submit">
               Nueva publicación
             </Button>
           </form>
@@ -60,12 +59,6 @@ export default async function PublicarPage({
       {error && (
         <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           {error}
-        </p>
-      )}
-
-      {!monday && (
-        <p className="rounded-md bg-muted p-3 text-sm text-muted">
-          Las publicaciones solo pueden crearse o editarse los lunes.
         </p>
       )}
 

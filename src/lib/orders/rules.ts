@@ -106,6 +106,18 @@ export type ParsedOrderItems =
   | { ok: true; items: OrderItemInput[] }
   | { ok: false; error: string };
 
+/** Parsea el JSON del carrito que envía la interfaz; nunca confía en el navegador. */
+export function parseOrderItemsJson(raw: string): ParsedOrderItems {
+  try {
+    return parseOrderItems(JSON.parse(raw));
+  } catch {
+    return {
+      ok: false,
+      error: "El carrito no es válido. Vuelve a agregar los productos.",
+    };
+  }
+}
+
 export function parseOrderItems(value: unknown): ParsedOrderItems {
   if (!Array.isArray(value) || value.length === 0) {
     return { ok: false, error: "Agrega al menos un producto al pedido." };
@@ -148,6 +160,7 @@ export type OrderTotals = { subtotal: number; iva: number; total: number };
 /** Calcula en centavos para no arrastrar binarios de punto flotante. */
 export function computeOrderTotals(
   items: readonly { price: number; quantity: number }[],
+  ivaRate: number = IVA_RATE,
 ): OrderTotals {
   let subtotalCents = 0;
   for (const item of items) {
@@ -161,7 +174,10 @@ export function computeOrderTotals(
     }
     subtotalCents += Math.round(item.price * 100) * item.quantity;
   }
-  const ivaCents = Math.round(subtotalCents * IVA_RATE);
+  if (!Number.isFinite(ivaRate) || ivaRate < 0 || ivaRate > 1) {
+    throw new Error("Tasa de IVA inválida.");
+  }
+  const ivaCents = Math.round(subtotalCents * ivaRate);
   return {
     subtotal: subtotalCents / 100,
     iva: ivaCents / 100,

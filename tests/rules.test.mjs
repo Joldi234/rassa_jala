@@ -21,6 +21,7 @@ registerHooks({
 const load = (path) => import(new URL(`../src/lib/${path}.ts`, import.meta.url).href);
 
 const orders = await load("orders/rules");
+const cart = await load("orders/cart");
 const payments = await load("payments/rules");
 const liquidaciones = await load("liquidaciones/rules");
 const familias = await load("familias/rules");
@@ -45,6 +46,87 @@ test("los totales del pedido se calculan en centavos", () => {
   assert.throws(
     () => orders.computeOrderTotals([{ price: 10, quantity: 0 }]),
     /Datos de producto inválidos/,
+  );
+});
+
+test("los totales respetan una tasa de IVA configurada", () => {
+  assert.deepEqual(orders.computeOrderTotals([{ price: 100, quantity: 1 }], 0.16), {
+    subtotal: 100,
+    iva: 16,
+    total: 116,
+  });
+  assert.deepEqual(orders.computeOrderTotals([{ price: 100, quantity: 1 }], 0), {
+    subtotal: 100,
+    iva: 0,
+    total: 100,
+  });
+  assert.throws(
+    () => orders.computeOrderTotals([{ price: 100, quantity: 1 }], 1.5),
+    /Tasa de IVA inválida/,
+  );
+});
+
+test("el carrito acumula productos, respeta el stock y permite quitarlos", () => {
+  const base = {
+    id_producto_semanal: 5,
+    nombre: "Jitomate",
+    precio: 20,
+    unidad: "kg",
+    stock: 3,
+    imageUrl: null,
+    productor: "Ana",
+  };
+  let items = cart.upsertCartItem([], { ...base, cantidad: 2 });
+  assert.equal(items.length, 1);
+  assert.equal(items[0].cantidad, 2);
+  items = cart.upsertCartItem(items, { ...base, cantidad: 2 });
+  assert.equal(items[0].cantidad, 3);
+  items = cart.upsertCartItem(items, {
+    ...base,
+    id_producto_semanal: 6,
+    nombre: "Cebolla",
+    cantidad: 1,
+  });
+  assert.equal(items.length, 2);
+  assert.equal(cart.cartCount(items), 4);
+  assert.deepEqual(
+    cart.cartToOrderItems(items).map((item) => [item.id_producto_semanal, item.cantidad]),
+    [
+      [5, 3],
+      [6, 1],
+    ],
+  );
+  items = cart.updateCartQuantity(items, 5, 1);
+  assert.equal(items[0].cantidad, 1);
+  items = cart.updateCartQuantity(items, 5, 0);
+  assert.equal(items.length, 1);
+  assert.deepEqual(cart.removeCartItem(items, 6), []);
+  assert.equal(cart.upsertCartItem([], { ...base, stock: 0, cantidad: 1 }).length, 0);
+});
+
+test("el payload del carrito se parsea y valida en el servidor", () => {
+  assert.deepEqual(
+    orders.parseOrderItemsJson(
+      JSON.stringify([
+        { id_producto_semanal: 1, cantidad: 2 },
+        { id_producto_semanal: 2, cantidad: 1 },
+      ]),
+    ),
+    {
+      ok: true,
+      items: [
+        { id_producto_semanal: 1, cantidad: 2 },
+        { id_producto_semanal: 2, cantidad: 1 },
+      ],
+    },
+  );
+  assert.equal(orders.parseOrderItemsJson("no-json").ok, false);
+  assert.equal(orders.parseOrderItemsJson("[]").ok, false);
+  assert.equal(
+    orders.parseOrderItemsJson(
+      JSON.stringify([{ id_producto_semanal: 1, cantidad: 0 }]),
+    ).ok,
+    false,
   );
 });
 

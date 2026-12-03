@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth/roles";
-import { parseOrderItems } from "@/lib/orders/rules";
+import { parseOrderItemsJson } from "@/lib/orders/rules";
 import { getServerClient } from "@/lib/supabase-server";
 
 const BUYER_ROUTE = "/market/pedidos";
+const CART_ROUTE = "/market/carrito";
 const PANEL_ROUTE = "/dashboard/pedidos";
 
 function fail(route: string, message: string): never {
@@ -44,17 +45,8 @@ export async function createOrder(formData: FormData): Promise<void> {
   if (!context) redirect("/login");
   if (!context.roles.includes("Cliente")) redirect("/market");
 
-  const rawId = String(formData.get("id_producto_semanal") ?? "").trim();
-  const productRoute = /^[1-9][0-9]*$/.test(rawId)
-    ? `/market/producto/${rawId}`
-    : "/market";
-  const parsed = parseOrderItems([
-    {
-      id_producto_semanal: readNumber(formData, "id_producto_semanal"),
-      cantidad: readNumber(formData, "cantidad"),
-    },
-  ]);
-  if (!parsed.ok) fail(productRoute, parsed.error);
+  const parsed = parseOrderItemsJson(String(formData.get("items") ?? ""));
+  if (!parsed.ok) fail(CART_ROUTE, parsed.error);
 
   const supabase = await getServerClient();
   const { data, error } = await supabase.rpc("crear_pedido", {
@@ -62,13 +54,14 @@ export async function createOrder(formData: FormData): Promise<void> {
     p_items: parsed.items,
   });
   if (error || !data) {
-    fail(productRoute, orderErrorMessage(error?.message ?? ""));
+    fail(CART_ROUTE, orderErrorMessage(error?.message ?? ""));
   }
 
   revalidatePath("/market");
+  revalidatePath(CART_ROUTE);
   revalidatePath(BUYER_ROUTE);
   revalidatePath(`${BUYER_ROUTE}/${data.id_pedido}`);
-  redirect(`${BUYER_ROUTE}/${data.id_pedido}`);
+  redirect(`${BUYER_ROUTE}/${data.id_pedido}?nuevo=1`);
 }
 
 export async function changeOrderStatus(formData: FormData): Promise<void> {

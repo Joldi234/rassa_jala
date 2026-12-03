@@ -10,11 +10,54 @@ import {
   validatePublishableItem,
   type PublicationItemInput,
 } from "@/lib/publications/validation";
-import { getServerClient } from "@/lib/supabase-server";
-import { isMondayInMexico, nextMonday } from "@/lib/week";
+import { getServerClient, getAdminClient } from "@/lib/supabase-server";
+import { nextMonday } from "@/lib/week";
 
 const LIST_ROUTE = "/agricultor/publicar";
 const detailRoute = (id: number) => `${LIST_ROUTE}/${id}`;
+
+const FOTO_BUCKET = "productos";
+const MAX_FOTO_BYTES = 5 * 1024 * 1024;
+const FOTO_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+async function uploadFoto(file: File, publicationId: number): Promise<string> {
+  const ext = FOTO_EXTENSIONS[file.type];
+  if (!ext) {
+    throw new Error("Formato de imagen no permitido. Usa JPG, PNG, WEBP o GIF.");
+  }
+  if (file.size > MAX_FOTO_BYTES) {
+    throw new Error("La imagen supera el límite de 5 MB.");
+  }
+
+  const admin = getAdminClient();
+  await admin.storage.createBucket(FOTO_BUCKET, { public: true }).catch(() => {});
+
+  const path = `publicaciones/${publicationId}/${crypto.randomUUID()}.${ext}`;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { error } = await admin
+    .storage.from(FOTO_BUCKET)
+    .upload(path, bytes, { contentType: file.type, upsert: false });
+  if (error) throw new Error("No se pudo subir la imagen. Intenta de nuevo.");
+
+  return admin.storage.from(FOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function resolveFoto(
+  formData: FormData,
+  publicationId: number,
+  current: string | null,
+): Promise<string | null> {
+  const file = formData.get("foto_archivo");
+  if (file && typeof file !== "string" && file.size > 0) {
+    return uploadFoto(file, publicationId);
+  }
+  return current;
+}
 
 async function requireFarmer(): Promise<number> {
   const context = await getSessionContext();
@@ -25,12 +68,6 @@ async function requireFarmer(): Promise<number> {
 
 function fail(route: string, message: string): never {
   redirect(`${route}?error=${encodeURIComponent(message)}`);
-}
-
-function requireMonday(route: string): void {
-  if (!isMondayInMexico()) {
-    fail(route, "Las publicaciones solo pueden crearse o editarse los lunes.");
-  }
 }
 
 function readNumber(formData: FormData, key: string): number {
@@ -53,7 +90,6 @@ function firstError(errors: Record<string, string>): string {
 }
 
 async function editablePublication(farmerId: number, id: number, route: string) {
-  requireMonday(route);
   const publication = await getFarmerPublication(farmerId, id);
   if (!publication) fail(LIST_ROUTE, "Publicación no encontrada.");
   if (publication.estado !== "borrador") {
@@ -64,7 +100,6 @@ async function editablePublication(farmerId: number, id: number, route: string) 
 
 export async function createPublication(): Promise<void> {
   const farmerId = await requireFarmer();
-  requireMonday(LIST_ROUTE);
 
   const target = nextMonday();
   const supabase = await getServerClient();
@@ -108,6 +143,11 @@ export async function addPublicationItem(formData: FormData): Promise<void> {
   await editablePublication(farmerId, publicationId, route);
 
   const input = readItem(formData);
+  try {
+    input.foto = await resolveFoto(formData, publicationId, input.foto);
+  } catch (error) {
+    fail(route, error instanceof Error ? error.message : "No se pudo subir la imagen.");
+  }
   const errors = validateItemInput(input);
   if (hasErrors(errors)) fail(route, firstError(errors));
 
@@ -157,6 +197,11 @@ export async function updatePublicationItem(formData: FormData): Promise<void> {
   if (!item) fail(route, "Producto no encontrado en esta publicación.");
 
   const input = readItem(formData);
+  try {
+    input.foto = await resolveFoto(formData, publicationId, input.foto);
+  } catch (error) {
+    fail(route, error instanceof Error ? error.message : "No se pudo subir la imagen.");
+  }
   const errors = validateItemInput(input);
   if (hasErrors(errors)) fail(route, firstError(errors));
 
@@ -253,7 +298,6 @@ export async function closePublication(formData: FormData): Promise<void> {
 export async function cancelPublication(formData: FormData): Promise<void> {
   const farmerId = await requireFarmer();
   const publicationId = readNumber(formData, "publicacion_id");
-  requireMonday(LIST_ROUTE);
 
   const supabase = await getServerClient();
   const { data } = await supabase

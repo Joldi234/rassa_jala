@@ -98,11 +98,6 @@ export function nextMonday(now: Date = new Date()) {
   return { date, ...isoWeekAndYear(date) };
 }
 
-export function isMondayInMexico(now: Date = new Date()): boolean {
-  const [year, month, day] = isoDateInMexico(now).split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === 1;
-}
-
 /** Fecha legible en es-MX; si el valor no es una fecha ISO, se devuelve tal cual. */
 export function formatMexicanDate(isoDate: string): string {
   if (!ISO_DATE.test(isoDate)) return isoDate;

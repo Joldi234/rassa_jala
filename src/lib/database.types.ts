@@ -146,6 +146,12 @@ type ProductoSemanalRow = {
   creado_en: string;
 };
 
+type ConfiguracionRow = {
+  clave: string;
+  valor: string;
+  actualizado_en: string;
+};
+
 type PedidoCabeceraRow = {
   id_pedido: number;
   fk_cliente: number;
@@ -347,6 +353,7 @@ type Rows = {
   producto: ProductoRow;
   publicacion_semanal: PublicacionSemanalRow;
   producto_semanal: ProductoSemanalRow;
+  configuracion: ConfiguracionRow;
   pedido_cabecera: PedidoCabeceraRow;
   detalle_pedido: DetallePedidoRow;
   pago: PagoRow;
@@ -391,6 +398,7 @@ type OptionalColumns = {
   producto: "id_producto" | "es_perecedero" | "estado" | "creado_en";
   publicacion_semanal: "id_publicacion" | "anio" | "estado" | "creado_en";
   producto_semanal: "id_producto_semanal" | "foto" | "estado" | "creado_en";
+  configuracion: "actualizado_en";
   pedido_cabecera:
     | "id_pedido"
     | "fk_estado"
